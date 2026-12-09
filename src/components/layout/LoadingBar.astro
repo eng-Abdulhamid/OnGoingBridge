@@ -1,0 +1,57 @@
+<div class="navigation-loading" data-navigation-loading aria-hidden="true"></div>
+
+<script>
+  import { bindNavigationLoading } from '../../scripts/navigation-loading';
+
+  const bar = document.querySelector<HTMLElement>('[data-navigation-loading]');
+  if (bar) bindNavigationLoading(bar);
+</script>
+
+<style>
+  .navigation-loading {
+    position: fixed;
+    z-index: 10;
+    inset: 0 0 auto;
+    block-size: 3px;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .navigation-loading[data-visible] {
+    opacity: 1;
+  }
+
+  .navigation-loading::after {
+    content: '';
+    display: block;
+    block-size: 100%;
+    background: var(--accent);
+    transform-origin: left;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .navigation-loading {
+      transition: opacity 140ms ease-out;
+    }
+
+    .navigation-loading[data-visible]::after {
+      animation: extend-loading-bar 1.25s var(--ease-out) both;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .navigation-loading::after {
+      forced-color-adjust: none;
+      background: Highlight;
+    }
+  }
+
+  @keyframes extend-loading-bar {
+    from {
+      transform: scaleX(0.18);
+    }
+    to {
+      transform: scaleX(0.88);
+    }
+  }
+</style>

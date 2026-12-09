@@ -1,0 +1,339 @@
+---
+import { getImage, Image } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageMetadata from '../../components/layout/PageMetadata.astro';
+import EarthGlobe from '../../components/sections/EarthGlobe.astro';
+import ImageViewer from '../../components/ui/ImageViewer.astro';
+import ImageViewerTrigger from '../../components/ui/ImageViewerTrigger.astro';
+import SectionDivider from '../../components/ui/SectionDivider.astro';
+import { publishedPages } from '../../data/published-pages';
+import bodyFont from '../../assets/fonts/dm-sans-latin.woff2?url';
+import headingFont from '../../assets/fonts/sora-latin.woff2?url';
+import journeyDiagram from '../../assets/images/opening-doors/translator-professional-journey.avif';
+import fullSizeDiagram from '../../assets/images/opening-doors/translator-professional-journey-full.jpg';
+
+const page = publishedPages.openingDoors;
+const diagramAlt =
+  'Circular diagram of the seven stages in a freelance translator’s career, from building a profile to finding repeat work.';
+const diagramSizes =
+  '(max-width: 40em) calc(100vw - 2 * clamp(1rem, 4vw, 4rem) - 1.5rem), min(82vw, 64rem)';
+const responsiveDiagram = await getImage({
+  src: journeyDiagram,
+  format: 'avif',
+  quality: 65,
+  width: 768,
+  widths: [320, 480, 640, 768, 960, 1200],
+});
+const diagramSrcset = `${responsiveDiagram.srcSet.attribute}, ${journeyDiagram.src} ${journeyDiagram.width}w`;
+---
+
+<BaseLayout>
+  <Fragment slot="head">
+    <link rel="preload" href={bodyFont} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={headingFont} as="font" type="font/woff2" crossorigin />
+    <PageMetadata page={page} image={fullSizeDiagram} imageAlt={diagramAlt} />
+  </Fragment>
+
+  <article class="opening-doors">
+    <header class="opening-intro">
+      <h1>{page.heading}</h1>
+      <div class="opening-copy">
+        <p>
+          University education gives translators the language and translation skills they need. To
+          build a career, they also need to understand the market, find clients, communicate with
+          project managers and run a business.
+        </p>
+        <p>
+          Since 2011, I have helped translators develop these practical skills so they can put their
+          academic training to work.
+        </p>
+      </div>
+      <a class="academic-jump" href="#before-graduation">
+        Preparing for the translation market before graduation
+      </a>
+    </header>
+
+    <section class="journey">
+      <SectionDivider />
+      <h2>The Freelance Translator’s Journey</h2>
+      <ol class="journey-steps">
+        <li>
+          <strong>Build Your Translator Profile.</strong> Present your qualifications, skills and
+          specialisations.
+        </li>
+        <li>
+          <strong>Approach Companies.</strong> Research reputable translation companies and
+          introduce your services.
+        </li>
+        <li>
+          <strong>Secure a Project.</strong> Evaluate the opportunity and agree on the scope, rate
+          and deadline.
+        </li>
+        <li>
+          <strong>Complete the Work.</strong> Deliver translations within the agreed deadlines.
+        </li>
+        <li>
+          <strong>Submit an Invoice.</strong> Prepare and send an invoice based on the agreed terms.
+        </li>
+        <li>
+          <strong>Receive Payment.</strong> Follow up on outstanding invoices and collect payment.
+        </li>
+        <li>
+          <strong>Grow Your Career.</strong> Develop lasting client relationships and pursue new
+          opportunities.
+        </li>
+      </ol>
+
+      <figure class="journey-figure">
+        <picture data-image-shield>
+          <source type="image/avif" srcset={diagramSrcset} sizes={diagramSizes} />
+          <Image
+            class="journey-image"
+            src={journeyDiagram}
+            alt={diagramAlt}
+            format="webp"
+            quality={70}
+            widths={[320, 480, 640, 960, 1536]}
+            sizes={diagramSizes}
+            loading="lazy"
+          />
+        </picture>
+        <figcaption>
+          <ImageViewerTrigger
+            class="diagram-link"
+            image={fullSizeDiagram}
+            alt={diagramAlt}
+            label="View full-size overview diagram"
+          >
+            View full-size overview diagram
+          </ImageViewerTrigger>
+        </figcaption>
+      </figure>
+    </section>
+
+    <section class="opening-copy career-guidance">
+      <h2>Building an Independent Career</h2>
+      <p>
+        I teach translators how to market their expertise, choose suitable clients, communicate with
+        project managers and negotiate rates.
+      </p>
+      <div class="career-globe">
+        <EarthGlobe />
+      </div>
+      <p>
+        My guidance covers a project from finding clients and agreeing terms to delivering the work,
+        invoicing and collecting payment.
+      </p>
+      <p>
+        The goal is to help translators manage the language and business sides of their work
+        independently. See how I help freelancers{' '}
+        <a href={publishedPages.work.href}>build their translation business</a>.
+      </p>
+    </section>
+
+    <section
+      class="academic-section"
+      id="before-graduation"
+      aria-labelledby="before-graduation-title"
+      tabindex="-1"
+    >
+      <div class="opening-copy academic-copy">
+        <h2 id="before-graduation-title">Understanding the Translation Market Before Graduation</h2>
+        <p>
+          I believe translation students should learn how the profession works while they are still
+          at university.
+        </p>
+        <p>
+          I want to work with universities on guest lectures, workshops and practical resources that
+          introduce students to marketing, finding clients, negotiation and running a translation
+          business.
+        </p>
+        <p>
+          The aim is to give students practical industry knowledge so they can start working
+          independently after graduation.
+        </p>
+        <a class="academic-link" href={`${publishedPages.contact.href}#academic-enquiries`}>
+          Discuss university collaboration
+        </a>
+      </div>
+    </section>
+  </article>
+  <ImageViewer />
+</BaseLayout>
+
+<style>
+  .opening-doors {
+    --opening-inset: var(--page-inset);
+    --opening-width: min(64rem, 100% - 2 * var(--opening-inset));
+    display: grid;
+    gap: clamp(2rem, 4vw, 3.5rem);
+    overflow-wrap: anywhere;
+  }
+
+  :global(.page-content:has(> .opening-doors)) {
+    padding-block-start: clamp(var(--space-4), 2.8vw, 2.5rem);
+    padding-inline: 0;
+  }
+
+  .opening-intro,
+  .opening-copy,
+  .journey {
+    display: grid;
+    gap: var(--space-5);
+  }
+
+  .opening-intro,
+  .journey {
+    inline-size: var(--opening-width);
+    justify-self: center;
+  }
+
+  .opening-intro {
+    container-type: inline-size;
+    gap: clamp(var(--space-4), 2vw, var(--space-5));
+  }
+
+  .opening-copy {
+    max-inline-size: 64ch;
+    font-size: var(--type-h4);
+    line-height: 1.65;
+  }
+
+  h1,
+  h2 {
+    margin: 0;
+    color: var(--primary);
+    text-wrap: balance;
+  }
+
+  .opening-intro h1 {
+    --opening-title-size: clamp(1.25rem, 0.9375rem + 2.4cqi, 2rem);
+    font-size: calc(var(--opening-title-size) * var(--font-scale));
+    line-height: 1.16;
+    letter-spacing: -0.04em;
+    text-align: center;
+  }
+
+  .opening-intro .opening-copy {
+    justify-self: center;
+  }
+
+  .academic-jump {
+    justify-self: center;
+    color: var(--primary);
+    font-weight: 600;
+    text-underline-offset: 0.18em;
+  }
+
+  h2 {
+    font-size: var(--type-h3);
+    font-weight: 600;
+  }
+
+  p {
+    margin: 0;
+    text-wrap: pretty;
+  }
+
+  .journey {
+    gap: var(--space-4);
+  }
+
+  .journey-figure {
+    margin: 0;
+  }
+
+  .journey-image {
+    inline-size: 100%;
+  }
+
+  .diagram-link {
+    min-block-size: var(--target);
+    color: var(--primary);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+
+  .diagram-link:is(:hover, :active) {
+    text-decoration-thickness: 0.14em;
+  }
+
+  .journey-steps {
+    max-inline-size: 64ch;
+    margin: 0 auto;
+    padding-inline-start: var(--space-5);
+    color: var(--ink);
+    line-height: 1.6;
+  }
+
+  .journey-steps li + li {
+    margin-block-start: var(--space-2);
+  }
+
+  .career-guidance {
+    grid-template-columns:
+      [frame-start] minmax(0, 1fr)
+      [copy-start] min(64ch, var(--opening-width))
+      [copy-end] minmax(0, 1fr) [frame-end];
+    column-gap: 0;
+    max-inline-size: none;
+  }
+
+  .career-guidance > :is(h2, p) {
+    grid-column: copy;
+  }
+
+  .career-globe {
+    grid-column: frame;
+    margin-inline: 1px;
+  }
+
+  .academic-section {
+    inline-size: var(--opening-width);
+    justify-self: center;
+    padding: clamp(1.5rem, 5.5vw, 4rem);
+    border-inline-start: 0.25rem solid var(--secondary);
+    background: var(--glass);
+    color: var(--ink);
+  }
+
+  .academic-copy {
+    margin-inline: auto;
+  }
+
+  .academic-section h2 {
+    color: inherit;
+    font-size: var(--type-h2);
+  }
+
+  .academic-link {
+    justify-self: start;
+    padding-block: var(--space-2);
+    color: inherit;
+    font-weight: 650;
+    text-underline-offset: 0.18em;
+  }
+
+  .academic-link:focus-visible {
+    outline-color: currentColor;
+  }
+
+  @media (max-width: 40em) {
+    .opening-doors {
+      --opening-inset: var(--space-3);
+    }
+  }
+
+  @media (min-width: 58em) {
+    .opening-intro h1 {
+      --opening-title-size: clamp(1.75rem, 3.9cqi, 2.5rem);
+    }
+
+    .opening-intro .opening-copy {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: clamp(var(--space-5), 5vw, 4rem);
+      max-inline-size: none;
+    }
+  }
+</style>

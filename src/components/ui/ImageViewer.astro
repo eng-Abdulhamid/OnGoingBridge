@@ -1,0 +1,239 @@
+<dialog id="image-viewer" aria-label="Image preview">
+  <header>
+    <div class="zoom-controls" role="group" aria-label="Image zoom controls">
+      <button type="button" class="icon-button" data-zoom-out aria-label="Zoom out">
+        −
+      </button>
+      <output aria-label="Zoom level">100%</output>
+      <button type="button" class="icon-button" data-zoom-in aria-label="Zoom in">
+        +
+      </button>
+      <button type="button" class="fit-button" data-fit aria-label="Fit to screen">
+        Fit
+      </button>
+    </div>
+    <form method="dialog">
+      <button
+        type="submit"
+        class="icon-button close-button"
+        aria-label="Close image preview"
+        autofocus
+      >
+        ×
+      </button>
+    </form>
+    <h2 class="viewer-title" hidden></h2>
+  </header>
+  <div class="image-surface" role="region" aria-label="Scrollable image" tabindex="0">
+    <div class="image-stage">
+      <div data-image-shield>
+        <img alt="" draggable="false" />
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  const viewer = document.querySelector<HTMLDialogElement>('#image-viewer');
+
+  if (viewer?.showModal) initialiseImageViewer(viewer);
+
+  function initialiseImageViewer(viewer: HTMLDialogElement) {
+    const image = viewer.querySelector('img')!;
+    const title = viewer.querySelector<HTMLHeadingElement>('.viewer-title')!;
+    const surface = viewer.querySelector<HTMLElement>('.image-surface')!;
+    const stage = viewer.querySelector<HTMLElement>('.image-stage')!;
+    const zoomOut = viewer.querySelector<HTMLButtonElement>('[data-zoom-out]')!;
+    const zoomIn = viewer.querySelector<HTMLButtonElement>('[data-zoom-in]')!;
+    const fit = viewer.querySelector<HTMLButtonElement>('[data-fit]')!;
+    const zoomOutput = viewer.querySelector('output')!;
+    const fitZoom = 100;
+    const minimumZoom = 50;
+    const maximumZoom = 500;
+    const zoomStep = 25;
+    let zoom = fitZoom;
+    let opener: HTMLButtonElement | undefined;
+
+    for (const trigger of document.querySelectorAll<HTMLButtonElement>('[data-image-preview]')) {
+      trigger.disabled = false;
+      trigger.addEventListener('click', openImage);
+    }
+    viewer.addEventListener('close', () => {
+      if (!viewer.open) opener?.focus({ preventScroll: true });
+    });
+    stage.addEventListener('click', (event) => {
+      if (event.target === stage) viewer.close();
+    });
+    zoomOut.addEventListener('click', () => setZoom(zoom - zoomStep));
+    zoomIn.addEventListener('click', () => setZoom(zoom + zoomStep));
+    fit.addEventListener('click', () => setZoom(fitZoom));
+
+    function openImage(event: MouseEvent) {
+      if (viewer.open || !(event.currentTarget instanceof HTMLButtonElement)) return;
+      opener = event.currentTarget;
+      const { imagePreview, imageAlt, imageWidth, imageHeight, imageTitle } = opener.dataset;
+
+      title.textContent = imageTitle ?? '';
+      title.hidden = !imageTitle;
+      viewer.setAttribute('aria-label', imageTitle ?? 'Image preview');
+      viewer.style.setProperty('--image-ratio', String(Number(imageWidth) / Number(imageHeight)));
+      viewer.style.setProperty('--image-zoom', '1');
+      image.alt = imageAlt!;
+      image.width = Number(imageWidth);
+      image.height = Number(imageHeight);
+      if (image.getAttribute('src') !== imagePreview) image.src = imagePreview!;
+      viewer.showModal();
+      setZoom(fitZoom);
+    }
+
+    function setZoom(requestedZoom: number) {
+      zoom = Math.max(minimumZoom, Math.min(maximumZoom, requestedZoom));
+      const centerX =
+        (surface.scrollLeft + surface.clientWidth / 2 - image.offsetLeft) /
+        Math.max(1, image.offsetWidth);
+      const centerY =
+        (surface.scrollTop + surface.clientHeight / 2 - image.offsetTop) /
+        Math.max(1, image.offsetHeight);
+
+      viewer.style.setProperty('--image-zoom', String(zoom / 100));
+      surface.scrollTo(
+        image.offsetLeft + centerX * image.offsetWidth - surface.clientWidth / 2,
+        image.offsetTop + centerY * image.offsetHeight - surface.clientHeight / 2,
+      );
+      zoomOutput.value = `${zoom}%`;
+      zoomOut.setAttribute('aria-disabled', String(zoom === minimumZoom));
+      zoomIn.setAttribute('aria-disabled', String(zoom === maximumZoom));
+    }
+  }
+</script>
+
+<style>
+  dialog {
+    --viewer-padding: var(--space-2);
+    inset: 0;
+    margin: 0;
+    inline-size: 100%;
+    block-size: 100vh;
+    block-size: 100dvh;
+    max-inline-size: none;
+    max-block-size: none;
+    border: 0;
+    padding: 0;
+    background: var(--paper);
+    color: var(--ink);
+  }
+
+  dialog[open] {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  :global(html:has(#image-viewer[open])) {
+    overflow: hidden;
+  }
+
+  header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--gutter);
+    border-block-end: 1px dotted var(--secondary);
+  }
+
+  .zoom-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .viewer-title {
+    grid-column: 1 / -1;
+    margin: 0;
+    font-size: var(--type-body);
+    font-weight: 500;
+    overflow-wrap: anywhere;
+  }
+
+  button {
+    min-inline-size: var(--target);
+    min-block-size: var(--target);
+    padding: 0;
+    border: 1px solid var(--secondary);
+    border-radius: var(--radius-pill);
+    background: transparent;
+    color: inherit;
+    font-weight: 600;
+    line-height: 1;
+    touch-action: manipulation;
+  }
+
+  button:not([aria-disabled='true']):hover {
+    border-color: currentColor;
+  }
+
+  button[aria-disabled='true'] {
+    opacity: 0.55;
+    cursor: default;
+  }
+
+  .icon-button {
+    font-size: var(--type-h3);
+  }
+
+  .fit-button {
+    padding-inline: var(--space-3);
+  }
+
+  .close-button {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  output {
+    min-inline-size: 4ch;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  dialog :focus-visible {
+    outline-color: var(--ink);
+  }
+
+  .image-surface {
+    container-type: size;
+    overflow: auto;
+    overscroll-behavior: contain;
+    overflow-anchor: none;
+  }
+
+  .image-surface:focus-visible {
+    outline-offset: -3px;
+  }
+
+  .image-stage {
+    position: relative;
+    display: grid;
+    place-items: center;
+    inline-size: max-content;
+    min-inline-size: 100%;
+    min-block-size: 100%;
+    padding: var(--viewer-padding);
+  }
+
+  img {
+    --fit-width: min(100vw - 2 * var(--viewer-padding), (100vh - 7rem) * var(--image-ratio));
+    inline-size: calc(var(--fit-width) * var(--image-zoom, 1));
+    max-inline-size: none;
+  }
+
+  @supports (width: 1cqw) {
+    img {
+      --fit-width: min(
+        100cqw - 2 * var(--viewer-padding),
+        (100cqh - 2 * var(--viewer-padding)) * var(--image-ratio)
+      );
+    }
+  }
+</style>

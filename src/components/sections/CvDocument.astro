@@ -1,0 +1,325 @@
+---
+import { Image } from 'astro:assets';
+import cvPreview from '../../assets/images/cv/cv-page.webp';
+import { cvPdf } from '../../data/cv';
+
+interface Props {
+  name: string;
+}
+
+const { name } = Astro.props;
+---
+
+<figure class="cv-document" data-cv-document={cvPdf}>
+  <div class="cv-toolbar">
+    <span class="cv-preview-label">Document preview</span>
+    <div class="cv-controls" data-cv-controls hidden>
+      <div
+        class="cv-zoom"
+        role="group"
+        aria-label="CV zoom controls"
+        aria-describedby="cv-link-guide"
+      >
+        <button type="button" data-cv-zoom-out aria-label="Zoom out">
+          −
+        </button>
+        <output aria-label="Zoom level" data-cv-zoom-level></output>
+        <button type="button" data-cv-zoom-in aria-label="Zoom in">
+          +
+        </button>
+        <button type="button" class="cv-fit" data-cv-fit>
+          Fit page
+        </button>
+      </div>
+      <button
+        type="button"
+        class="cv-drag-toggle"
+        aria-label="Drag to move"
+        aria-controls="cv-viewport"
+        aria-pressed="false"
+        title="Drag to move"
+        data-cv-drag-toggle
+        disabled
+      >
+        <svg
+          viewBox="0 0 24 24"
+          width="20"
+          height="20"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3" />
+        </svg>
+        <span>Drag to move</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="cv-sheet" style={`--cv-sheet-ratio: ${cvPreview.width} / ${cvPreview.height}`}>
+    <Image
+      class="cv-preview"
+      src={cvPreview}
+      alt={`Preview of ${name}’s CV. The original PDF is linked below.`}
+      widths={[480, 720, 960]}
+      sizes="(min-width: 48em) 45rem, calc(100vw - 4rem)"
+      quality={87}
+      loading="eager"
+      fetchpriority="high"
+    />
+    <div
+      id="cv-viewport"
+      class="cv-scroll"
+      data-cv-scroll
+      role="region"
+      aria-label="Scrollable CV"
+      aria-describedby="cv-scroll-guide"
+      tabindex="0"
+    >
+      <div class="pdfViewer"></div>
+    </div>
+  </div>
+
+  <figcaption class="cv-caption">
+    <div class="cv-guides">
+      <span id="cv-scroll-guide">
+        To move around the zoomed CV, drag, swipe or use the arrow keys.
+      </span>
+      <span id="cv-link-guide">Zoom in to follow small links in the CV.</span>
+    </div>
+    <a href={cvPdf} target="_blank" rel="noopener">
+      Open PDF in a new tab
+    </a>
+    <a href={cvPdf} download>
+      Download PDF
+    </a>
+  </figcaption>
+</figure>
+
+<script>
+  import { initialiseCvViewer } from '../../scripts/cv-viewer';
+
+  const cvDocument = document.querySelector<HTMLElement>('[data-cv-document]');
+  if (cvDocument) void initialiseCvViewer(cvDocument);
+</script>
+
+<style>
+  .cv-document {
+    margin: 0;
+    color: var(--primary);
+  }
+
+  .cv-toolbar,
+  .cv-caption {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2) var(--space-4);
+    flex-wrap: wrap;
+    padding: var(--space-2) clamp(var(--space-3), 3vw, var(--space-5));
+  }
+
+  .cv-toolbar {
+    min-block-size: calc(var(--target) + 2 * var(--space-2));
+    border-block-end: var(--line);
+  }
+
+  .cv-preview-label {
+    font-size: var(--type-small);
+  }
+
+  .cv-controls,
+  .cv-zoom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1);
+  }
+
+  .cv-controls {
+    gap: var(--space-2) var(--space-3);
+  }
+
+  .cv-controls[hidden],
+  .cv-document[data-cv-ready] .cv-preview-label {
+    display: none;
+  }
+
+  .cv-controls button {
+    min-inline-size: var(--target);
+    min-block-size: var(--target);
+    padding-inline: var(--space-2);
+    border: var(--line);
+    border-radius: var(--space-1);
+    background: var(--paper);
+    color: inherit;
+    font-size: var(--type-h3);
+  }
+
+  .cv-controls button:enabled:hover:not([aria-pressed='true']) {
+    background: var(--glass);
+  }
+
+  .cv-controls :is(.cv-fit, .cv-drag-toggle) {
+    padding-inline: var(--space-3);
+    font-size: var(--type-small);
+    font-weight: 650;
+  }
+
+  .cv-fit {
+    margin-inline-start: var(--space-1);
+  }
+
+  .cv-drag-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+  }
+
+  .cv-controls button[aria-pressed='true'] {
+    background: var(--primary);
+    color: var(--paper);
+  }
+
+  .cv-drag-toggle:disabled {
+    opacity: 0.62;
+    cursor: default;
+  }
+
+  @media (max-width: 34em) {
+    .cv-drag-toggle span {
+      display: none;
+    }
+  }
+
+  @media not (any-pointer: fine) {
+    .cv-drag-toggle {
+      display: none;
+    }
+  }
+
+  output {
+    min-inline-size: 4.75ch;
+    text-align: center;
+    font-size: var(--type-small);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cv-sheet {
+    position: relative;
+    overflow: hidden;
+    inline-size: 100%;
+    min-block-size: 17rem;
+    max-block-size: min(76svh, 55rem);
+    aspect-ratio: var(--cv-sheet-ratio);
+    background: var(--glass);
+  }
+
+  .cv-preview {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: contain;
+  }
+
+  .cv-scroll {
+    position: absolute;
+    inset: 0;
+    overflow: auto;
+    visibility: hidden;
+  }
+
+  .cv-scroll:focus-visible {
+    outline-offset: -3px;
+  }
+
+  .cv-scroll[data-cv-fitting] {
+    overflow: hidden;
+  }
+
+  .cv-scroll[data-cv-mouse-pan] {
+    cursor: grab;
+  }
+
+  .cv-scroll[data-cv-panning] {
+    cursor: grabbing;
+  }
+
+  .cv-scroll[data-cv-mouse-pan] :global(.textLayer :is(span, br)) {
+    cursor: inherit;
+  }
+
+  @media (forced-colors: none) {
+    .cv-scroll {
+      scrollbar-color: var(--scrollbar-thumb) var(--paper);
+    }
+
+    @supports selector(::-webkit-scrollbar) {
+      .cv-scroll {
+        scrollbar-color: auto;
+      }
+
+      .cv-scroll::-webkit-scrollbar {
+        width: 0.875rem;
+        height: 0.875rem;
+      }
+
+      .cv-scroll::-webkit-scrollbar-track,
+      .cv-scroll::-webkit-scrollbar-corner {
+        background: var(--paper);
+      }
+
+      .cv-scroll::-webkit-scrollbar-thumb {
+        border: 2px solid var(--paper);
+        border-radius: var(--radius-pill);
+        background: var(--scrollbar-thumb);
+      }
+
+      .cv-scroll::-webkit-scrollbar-thumb:hover {
+        background: var(--scrollbar-thumb-hover);
+      }
+    }
+  }
+
+  .cv-scroll :global(.pdfViewer.removePageBorders .page) {
+    margin-block-end: 0;
+  }
+
+  .cv-scroll :global(.annotationLayer .linkAnnotation > a:not([data-cv-link-ready])) {
+    visibility: hidden;
+  }
+
+  .cv-document[data-cv-ready] .cv-scroll {
+    visibility: visible;
+  }
+
+  .cv-document[data-cv-ready] .cv-preview {
+    visibility: hidden;
+  }
+
+  .cv-caption {
+    justify-content: end;
+    border-block-start: var(--line);
+    font-size: var(--type-small);
+  }
+
+  .cv-caption a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--target);
+    font-weight: 650;
+    text-underline-offset: 0.2em;
+  }
+
+  .cv-guides {
+    display: grid;
+    margin-inline-end: auto;
+  }
+
+  .cv-document:not([data-cv-ready]) .cv-guides {
+    display: none;
+  }
+</style>

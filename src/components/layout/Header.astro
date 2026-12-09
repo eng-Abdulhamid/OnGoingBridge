@@ -1,0 +1,27 @@
+---
+import Navbar from './Navbar.astro';
+import UtilityBar from './UtilityBar.astro';
+
+interface Props {
+  currentRoute: string;
+  showNavigation?: boolean;
+}
+
+const { currentRoute, showNavigation = true } = Astro.props;
+---
+
+<header class="site-header" data-site-header>
+  <UtilityBar />
+  <Navbar currentRoute={currentRoute} showNavigation={showNavigation} />
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 3;
+    background: var(--paper);
+    color: var(--ink);
+    border-block-end: 1px solid var(--header-rule);
+  }
+</style>

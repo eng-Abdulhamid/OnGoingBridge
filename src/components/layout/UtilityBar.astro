@@ -1,0 +1,373 @@
+---
+import { colourGroups, fontOptions } from '../../data/accessibility-options';
+import ReadingControl from './ReadingControl.astro';
+import UtilityIcon from './UtilityIcon.astro';
+---
+
+<section class="utility-bar" id="accessibility-toolbar" aria-label="Accessibility toolbar" hidden>
+  <div class="utility-content">
+    <div class="font-tools" role="group" aria-label="Text size and font options">
+      <button
+        type="button"
+        data-text-size-step="-1"
+        aria-label="Decrease text size"
+        title="Decrease text size"
+      >
+        <UtilityIcon name="minus" />
+      </button>
+      <button
+        type="button"
+        data-accessibility-panel="font-options"
+        aria-controls="font-options"
+        aria-expanded="false"
+        aria-label="Font Options"
+        title="Font Options"
+      >
+        <UtilityIcon name="font" />
+        <span class="tool-label">Font Options</span>
+      </button>
+      <button
+        type="button"
+        data-text-size-step="1"
+        aria-label="Increase text size"
+        title="Increase text size"
+      >
+        <UtilityIcon name="plus" />
+      </button>
+    </div>
+    <button
+      type="button"
+      data-accessibility-panel="colour-theme"
+      aria-controls="colour-theme"
+      aria-expanded="false"
+      aria-label="Colour Theme"
+      title="Colour Theme"
+    >
+      <UtilityIcon name="colour" />
+      <span class="tool-label">Colour Theme</span>
+    </button>
+    <button
+      type="button"
+      data-accessibility-reset="toolbar"
+      aria-label="Reset Toolbar"
+      title="Reset Toolbar"
+    >
+      <UtilityIcon name="reset" />
+      <span class="tool-label">Reset Toolbar</span>
+    </button>
+    <button
+      type="button"
+      class="close-toolbar"
+      data-accessibility-close
+      aria-label="Close accessibility toolbar"
+      title="Close accessibility toolbar"
+    >
+      <UtilityIcon name="close" />
+    </button>
+    <output class="visually-hidden" data-accessibility-status aria-live="polite"></output>
+  </div>
+
+  <section class="tools-panel" id="colour-theme" aria-labelledby="colour-theme-title" hidden>
+    <h2 id="colour-theme-title">Colour Theme</h2>
+    <label class="toggle-row">
+      Monochrome
+      <input type="checkbox" name="monochrome" />
+    </label>
+    <fieldset>
+      <legend>Page Background</legend>
+      {colourGroups.map(({ label, options }) => (
+        <div class="colour-group">
+          <h3>{label}</h3>
+          <div class="colour-options">
+            {options.map((option) => (
+              <label
+                class="colour-choice"
+                title={option.label}
+                style={`--swatch-background:${option.background};--swatch-foreground:${option.foreground}`}
+              >
+                <input
+                  type="radio"
+                  name="colourTheme"
+                  value={option.id}
+                  aria-label={option.label}
+                />
+                <span aria-hidden="true">A</span>
+              </label>
+            ))}
+          </div>
+        </div>
+      ))}
+    </fieldset>
+    <button type="button" class="panel-reset" data-accessibility-reset="colour">
+      Reset to default
+    </button>
+  </section>
+
+  <section class="tools-panel" id="font-options" aria-labelledby="font-options-title" hidden>
+    <h2 id="font-options-title">Font Options</h2>
+    <ReadingControl label="Line Height" setting="lineHeight" />
+    <ReadingControl label="Character Spacing" setting="letterSpacing" />
+    <label for="accessibility-font" class="font-label">
+      Select Font
+    </label>
+    <select name="readingFont" id="accessibility-font">
+      {fontOptions.map((option) => (
+        <option value={option.id}>{option.label}</option>
+      ))}
+    </select>
+    <button type="button" class="panel-reset" data-accessibility-reset="font">
+      Reset to default
+    </button>
+    <fieldset class="display-options">
+      <legend>Display Options</legend>
+      <label class="toggle-row">
+        Animations
+        <input type="checkbox" name="animations" />
+      </label>
+      <label class="toggle-row">
+        3D Graphics
+        <input type="checkbox" name="graphics3d" />
+      </label>
+    </fieldset>
+  </section>
+</section>
+
+<script>
+  import { initialisePreferences } from '../../scripts/preferences';
+
+  const header = document.querySelector<HTMLElement>('[data-site-header]');
+  if (header) initialisePreferences(header);
+</script>
+
+<style>
+  .utility-bar {
+    position: relative;
+    z-index: 2;
+    border-block-end: 1px solid var(--header-rule);
+    background: var(--paper);
+  }
+
+  .utility-content {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    min-block-size: calc(var(--utility-height) - 1px);
+    max-inline-size: var(--content-width);
+    padding-inline: clamp(var(--space-2), 3vw, var(--space-5));
+    margin-inline: auto;
+  }
+
+  .font-tools {
+    display: flex;
+    gap: var(--space-1);
+  }
+
+  .utility-content button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-inline-size: var(--target);
+    min-block-size: var(--target);
+    padding: 0 var(--space-2);
+    border: 1px solid transparent;
+    border-radius: var(--space-1);
+    background: transparent;
+    color: inherit;
+    font-size: 0.875rem;
+    line-height: 1.25;
+    white-space: nowrap;
+    touch-action: manipulation;
+  }
+
+  .utility-content button:focus-visible {
+    outline-offset: -3px;
+  }
+
+  .utility-content button[aria-expanded='true'] {
+    border-color: var(--header-rule);
+    color: var(--link-hover);
+  }
+
+  .utility-content button[aria-disabled='true'] {
+    opacity: 0.5;
+    cursor: default;
+  }
+
+  .utility-content .close-toolbar {
+    margin-inline-start: auto;
+  }
+
+  .utility-content button svg {
+    flex: none;
+  }
+
+  .tools-panel {
+    position: absolute;
+    inset-block-start: var(--chrome-height);
+    inset-inline-start: max(
+      var(--space-2),
+      calc((100vw - var(--content-width)) / 2 + var(--space-5))
+    );
+    inline-size: min(21rem, calc(100vw - 2 * var(--space-2)));
+    max-block-size: max(6rem, calc(100dvh - var(--chrome-height) - var(--space-2)));
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: var(--space-4);
+    border: 1px solid var(--header-rule);
+    border-radius: 0 0 var(--space-3) var(--space-3);
+    background: var(--paper);
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+
+  h2 {
+    margin: 0 0 var(--space-2);
+    font-size: 1.25rem;
+  }
+
+  h3 {
+    margin: 0 0 var(--space-1);
+    font-size: 0.9375rem;
+  }
+
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    min-block-size: var(--target);
+  }
+
+  .toggle-row input {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    margin: 0 var(--space-1);
+  }
+
+  fieldset {
+    min-inline-size: 0;
+    margin: var(--space-2) 0 0;
+    padding: var(--space-2) 0 0;
+    border: 0;
+    border-block-start: 1px solid var(--header-rule);
+  }
+
+  legend {
+    padding-inline: 0 var(--space-2);
+    font-size: 0.875rem;
+    font-weight: 650;
+  }
+
+  .colour-group + .colour-group {
+    margin-block-start: var(--space-3);
+  }
+
+  .colour-options {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--space-1);
+    justify-items: center;
+  }
+
+  .colour-choice {
+    position: relative;
+    display: grid;
+    place-items: center;
+    inline-size: min(var(--target), 100%);
+    aspect-ratio: 1;
+  }
+
+  .visually-hidden,
+  .colour-choice input {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .colour-choice span {
+    display: grid;
+    place-items: center;
+    inline-size: calc(100% - var(--space-2));
+    aspect-ratio: 1;
+    border: 1px solid var(--swatch-foreground);
+    border-radius: 50%;
+    background: var(--swatch-background);
+    color: var(--swatch-foreground);
+    font-size: 1.125rem;
+    font-weight: 700;
+    forced-color-adjust: none;
+  }
+
+  :global([data-colour-monochrome]) .colour-choice span {
+    filter: grayscale(1);
+  }
+
+  .colour-choice input:checked + span {
+    outline: 1px solid var(--ink);
+    outline-offset: 2px;
+  }
+
+  .colour-choice input:focus-visible + span {
+    outline: 2px solid var(--ink);
+    outline-offset: 3px;
+  }
+
+  .font-label {
+    display: block;
+    margin-block-start: var(--space-4);
+    font-weight: 650;
+  }
+
+  select,
+  .panel-reset {
+    inline-size: 100%;
+    min-block-size: var(--target);
+    margin-block-start: var(--space-2);
+    padding: var(--space-1) var(--space-3);
+    border: 1px solid var(--header-rule);
+    border-radius: var(--space-2);
+    background: var(--paper);
+    color: inherit;
+  }
+
+  .panel-reset {
+    margin-block-start: var(--space-3);
+  }
+
+  .display-options {
+    margin-block-start: var(--space-4);
+    padding-block-start: 0;
+  }
+
+  @media (hover: hover) {
+    .utility-content button:hover:not([aria-disabled='true']),
+    .panel-reset:hover {
+      border-color: var(--header-rule);
+      color: var(--link-hover);
+    }
+  }
+
+  @media (max-width: 42em) {
+    .tool-label {
+      display: none;
+    }
+  }
+
+  @media (max-width: 20em) {
+    .utility-content,
+    .font-tools {
+      gap: 0;
+    }
+
+    .utility-content button {
+      min-inline-size: min(var(--target), 15vw);
+      padding-inline: 0;
+    }
+  }
+</style>

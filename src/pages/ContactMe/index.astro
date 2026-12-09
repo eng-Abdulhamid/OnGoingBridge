@@ -1,0 +1,280 @@
+---
+import { getImage } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageMetadata from '../../components/layout/PageMetadata.astro';
+import ContactLink from '../../components/ui/ContactLink.astro';
+import { contactMethods, contactProfiles } from '../../data/contact';
+import { publishedPages } from '../../data/published-pages';
+import bodyFont from '../../assets/fonts/dm-sans-latin.woff2?url';
+import headingFont from '../../assets/fonts/sora-latin.woff2?url';
+import contactImage from '../../assets/images/contact-me/lets-contact.avif';
+
+const page = publishedPages.contact;
+const imageAlt = 'A handshake in front of a world map with glowing links between continents.';
+const responsiveContactImage = await getImage({
+  src: contactImage,
+  format: 'avif',
+  quality: 54,
+  width: 1280,
+  widths: [704, 960, 1280],
+});
+const contactSrcset = `${responsiveContactImage.srcSet.attribute}, ${contactImage.src} ${contactImage.width}w`;
+---
+
+<BaseLayout>
+  <Fragment slot="head">
+    <link rel="preload" href={bodyFont} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={headingFont} as="font" type="font/woff2" crossorigin />
+    <PageMetadata page={page} image={contactImage} imageAlt={imageAlt} />
+  </Fragment>
+
+  <article class="contact-page">
+    <header class="contact-hero">
+      <img
+        class="hero-image"
+        src={contactImage.src}
+        srcset={contactSrcset}
+        sizes="(max-width: 40em) max(100vw, 44rem), 100vw"
+        width={contactImage.width}
+        height={contactImage.height}
+        alt=""
+        loading="eager"
+        fetchpriority="high"
+      />
+      <div class="contact-content hero-content">
+        <h1>{page.heading}</h1>
+        <div class="contact-topics">
+          <section aria-labelledby="professional-collaboration-title">
+            <h2 id="professional-collaboration-title">Translation Partnerships</h2>
+            <p>
+              You focus on translating. I help with marketing, finding clients and developing your
+              business.
+            </p>
+          </section>
+          <section id="academic-enquiries" aria-labelledby="academic-enquiries-title" tabindex="-1">
+            <h2 id="academic-enquiries-title">Academic Enquiries</h2>
+            <p>University collaboration, guest lectures, workshops and industry training.</p>
+          </section>
+        </div>
+      </div>
+    </header>
+
+    <div class="contact-content contact-directory">
+      <section aria-labelledby="direct-contact-title">
+        <h2 id="direct-contact-title">Direct Contact</h2>
+        <address class="contact-details">
+          <dl class="contact-methods">
+            {contactMethods.map(({ title, href, detail, icon }) => (
+              <div>
+                <dt>{title}</dt>
+                <dd>
+                  <ContactLink
+                    {href}
+                    {icon}
+                    accessibleName={typeof detail === 'string' ? `${detail} (${title})` : undefined}
+                  >
+                    {typeof detail === 'string' ? (
+                      detail
+                    ) : (
+                      <>
+                        {detail.map((line) => (
+                          <>
+                            {line}
+                            <br />
+                          </>
+                        ))}
+                        <span class="map-label">View on Google Maps</span>
+                      </>
+                    )}
+                  </ContactLink>
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </address>
+      </section>
+
+      <section class="contact-profiles" aria-labelledby="social-profiles-title">
+        <h2 id="social-profiles-title">Social Profiles</h2>
+        <ul class="profile-links" role="list">
+          {contactProfiles.map(({ title, href, icon }) => (
+            <li>
+              <ContactLink {href} {icon}>
+                {title}
+              </ContactLink>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  :global(.page-frame:has(> .page-content > .contact-page)) {
+    inline-size: 100%;
+    background: none;
+  }
+
+  :global(.page-content:has(> .contact-page)) {
+    padding: 0;
+  }
+
+  .contact-page {
+    --contact-inset: clamp(1.25rem, 4vw, 4rem);
+    --contact-hero-shadow: var(--black);
+  }
+
+  .contact-content {
+    inline-size: min(calc(100% - 2 * var(--contact-inset)), 68rem);
+    margin-inline: auto;
+  }
+
+  .contact-hero {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    align-items: center;
+    overflow: hidden;
+    background: var(--contact-hero-shadow);
+    color: var(--white);
+  }
+
+  .hero-image,
+  .contact-hero::before {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  .hero-image {
+    z-index: -2;
+    object-fit: cover;
+    object-position: center 56%;
+  }
+
+  .contact-hero::before {
+    z-index: -1;
+    content: '';
+    background: color-mix(in srgb, var(--contact-hero-shadow) 76%, transparent);
+  }
+
+  .hero-content {
+    padding-block: clamp(1.75rem, 4vw, 3.75rem);
+  }
+
+  h1 {
+    font-size: calc(clamp(2rem, 4vw, 3.75rem) * var(--font-scale));
+    line-height: 1.08;
+    letter-spacing: -0.045em;
+    text-wrap: balance;
+  }
+
+  .contact-topics {
+    display: grid;
+    gap: var(--space-5);
+    max-inline-size: 56ch;
+    margin-block: clamp(1.25rem, 3vw, 2rem) 0;
+  }
+
+  .contact-topics h2 {
+    margin: 0 0 var(--space-1);
+    font-family: var(--font-body);
+    font-size: var(--type-h4);
+    font-weight: 700;
+  }
+
+  .contact-topics p {
+    margin: 0;
+    line-height: 1.55;
+    text-wrap: pretty;
+  }
+
+  .contact-topics section:focus-visible {
+    outline-color: currentColor;
+  }
+
+  .contact-directory {
+    --directory-spacing: clamp(1.75rem, 4.5vw, 3.75rem);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--directory-spacing);
+    padding-block: var(--directory-spacing);
+    color: var(--primary);
+  }
+
+  .contact-directory h2 {
+    margin: 0 0 var(--space-4);
+    font-size: calc(clamp(1.35rem, 2.4vw, 1.9rem) * var(--font-scale));
+    letter-spacing: -0.03em;
+  }
+
+  .contact-details {
+    font-style: normal;
+  }
+
+  .contact-methods,
+  .profile-links {
+    display: grid;
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+  }
+
+  .contact-methods dt {
+    font-size: var(--type-small);
+  }
+
+  .contact-methods dd {
+    margin: 0;
+    font-size: calc(clamp(1.05rem, 1.75vw, 1.3rem) * var(--font-scale));
+  }
+
+  .contact-profiles {
+    padding-block-start: var(--space-5);
+    border-block-start: var(--line);
+  }
+
+  .profile-links {
+    list-style: none;
+  }
+
+  .map-label {
+    font-size: var(--type-small);
+  }
+
+  @media (min-width: 53em) {
+    .contact-directory {
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    }
+
+    .contact-profiles {
+      padding-block-start: 0;
+      padding-inline-start: var(--directory-spacing);
+      border-block-start: 0;
+      border-inline-start: var(--line);
+    }
+  }
+
+  @media (min-width: 58em) {
+    .contact-topics {
+      max-inline-size: min(56ch, 55%);
+    }
+
+    .contact-hero::before {
+      background:
+        linear-gradient(
+          color-mix(in srgb, var(--contact-hero-shadow) 72%, transparent) 8rem,
+          transparent 16rem
+        ),
+        linear-gradient(
+          90deg,
+          color-mix(in srgb, var(--contact-hero-shadow) 90%, transparent),
+          color-mix(in srgb, var(--contact-hero-shadow) 77%, transparent) 56%,
+          color-mix(in srgb, var(--contact-hero-shadow) 15%, transparent) 80%,
+          transparent
+        );
+    }
+  }
+</style>

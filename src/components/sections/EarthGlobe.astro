@@ -1,0 +1,183 @@
+---
+import { Image } from 'astro:assets';
+import earthPoster from '../../assets/images/what-hani-does/earth-poster.avif';
+import { networkLayouts, projectDestinations, placeDestination } from '../../scripts/earth-network';
+
+const destinations = projectDestinations();
+---
+
+<figure class="earth-diagram" id="earth-title" data-earth data-image-shield>
+  <div class="earth-sphere" data-earth-sphere>
+    <Image
+      class="earth-poster"
+      src={earthPoster}
+      alt=""
+      format="avif"
+      quality={72}
+      widths={[320, 480, 640, 720, 840, 960]}
+      sizes="(max-width: 42em) min(calc(100vw - 2 * clamp(1rem, 4vw, 4rem) - 2 * clamp(1rem, 4.2vw, 3.75rem) - 2px), 25rem), min(41vw, 33.6rem)"
+      loading="lazy"
+    />
+  </div>
+  {networkLayouts.map((layout) => {
+    const isWide = layout.name === 'wide';
+    return (
+      <svg
+        class="connections"
+        data-network={layout.name}
+        viewBox={`0 0 ${layout.width} ${layout.height}`}
+        aria-hidden="true"
+      >
+        <defs>
+          <linearGradient id={`route-${layout.name}`}>
+            <stop stop-color="var(--ink)" stop-opacity=".36" />
+            <stop offset="52%" stop-color="var(--ink)" stop-opacity=".55" />
+            <stop offset="90%" stop-color="var(--ink)" />
+          </linearGradient>
+        </defs>
+        <path
+          class="translator-link"
+          d={`M ${layout.translator} ${layout.nodeY} H ${layout.hani}`}
+        />
+        {destinations.map((destination) => {
+          const route = placeDestination(layout, destination);
+          return (
+            <g data-route opacity={route.opacity}>
+              {route.path && (
+                <path class="route" stroke={`url(#route-${layout.name})`} d={route.path} />
+              )}
+              <circle
+                class:list={['destination', { 'supporting-dot': !route.path }]}
+                cx={route.x}
+                cy={route.y}
+                r={route.path ? (isWide ? 4 : 3.2) : isWide ? 2.5 : 2}
+              />
+            </g>
+          );
+        })}
+        <text x={layout.translator} y={layout.nodeY - 13}>
+          Translator
+        </text>
+        <text x={layout.hani} y={layout.nodeY - 13}>
+          Hani
+        </text>
+      </svg>
+    );
+  })}
+  <span id="earth-controls" hidden>
+    Drag, tap an area, or use the arrow keys to rotate the Earth.
+  </span>
+  <figcaption class="visually-hidden">
+    Hani connects freelance translators with translation companies around the world. The connections
+    are illustrative.
+  </figcaption>
+</figure>
+
+<script>
+  import { initialiseEarthGlobe } from '../../scripts/earth-globe';
+
+  const globe = document.querySelector<HTMLElement>('[data-earth]');
+  if (globe) initialiseEarthGlobe(globe);
+</script>
+
+<style>
+  .earth-diagram {
+    --earth-inset: clamp(1rem, 4.2vw, 3.75rem);
+    position: relative;
+    inline-size: min(100% - 2 * var(--earth-inset), 70rem);
+    aspect-ratio: 1000 / 480;
+    margin: clamp(1.25rem, 2vw, 2rem) auto clamp(2rem, 4vw, 4rem);
+  }
+  .earth-sphere {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: 0;
+    inline-size: 48%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+  }
+  [data-interactive] .earth-sphere {
+    cursor: grab;
+    touch-action: pan-y pinch-zoom;
+  }
+  [data-interactive] .earth-sphere[data-dragging] {
+    cursor: grabbing;
+  }
+  .earth-poster,
+  .earth-sphere :global(canvas) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  [data-interactive] .earth-poster {
+    visibility: hidden;
+  }
+  .connections {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    pointer-events: none;
+    overflow: visible;
+  }
+  [data-network='narrow'] {
+    display: none;
+  }
+  .route,
+  .translator-link {
+    fill: none;
+    stroke-width: 1.4;
+    vector-effect: non-scaling-stroke;
+  }
+  .route {
+    stroke-width: 1;
+    opacity: 0.83;
+  }
+  .translator-link {
+    stroke: var(--secondary);
+    stroke-dasharray: 2 5;
+    stroke-linecap: round;
+  }
+  .destination {
+    fill: var(--ink);
+    stroke: var(--paper);
+    stroke-width: 1;
+  }
+  .supporting-dot {
+    stroke-width: 0.8;
+    opacity: 0.88;
+  }
+  text {
+    fill: var(--primary);
+    text-anchor: middle;
+    font: 550 calc(23px * var(--font-scale)) var(--font-heading);
+  }
+  .visually-hidden {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  @media (max-width: 42em) {
+    .earth-diagram {
+      inline-size: min(100% - 2 * var(--earth-inset), 25rem);
+      aspect-ratio: 360 / 465;
+    }
+    .earth-sphere {
+      inset-block-start: 22.580645%;
+      inline-size: 100%;
+    }
+    [data-network='wide'] {
+      display: none;
+    }
+    [data-network='narrow'] {
+      display: block;
+    }
+    text {
+      font-size: calc(17px * var(--font-scale));
+    }
+  }
+</style>

@@ -1,0 +1,55 @@
+---
+interface Props {
+  class: string;
+}
+---
+
+<picture {...Astro.props} data-image-placeholder data-image-shield>
+  <slot />
+</picture>
+
+<script>
+  for (const frame of document.querySelectorAll<HTMLElement>('[data-image-placeholder]')) {
+    const image = frame.querySelector('img');
+    if (!image || image.complete) continue;
+
+    frame.dataset.pending = '';
+    const finish = () => {
+      delete frame.dataset.pending;
+      image.removeEventListener('load', finish);
+      image.removeEventListener('error', finish);
+    };
+    image.addEventListener('load', finish);
+    image.addEventListener('error', finish);
+  }
+</script>
+
+<style>
+  picture {
+    position: relative;
+    display: block;
+  }
+
+  picture > :global(img) {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: inherit;
+    object-position: inherit;
+  }
+
+  picture::after {
+    content: '';
+    position: absolute;
+    inset: var(--placeholder-inset, 0);
+    border-radius: var(--placeholder-radius, 0);
+    background: linear-gradient(115deg, var(--paper), var(--glass)), var(--paper);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity var(--duration) var(--ease-out);
+  }
+
+  picture[data-pending]::after {
+    opacity: 1;
+    transition: none;
+  }
+</style>

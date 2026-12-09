@@ -1,0 +1,70 @@
+---
+import LoadingBar from '../components/layout/LoadingBar.astro';
+import Header from '../components/layout/Header.astro';
+import Footer from '../components/layout/Footer.astro';
+import { getCurrentPage } from '../data/navigation';
+import { siteLanguage, siteName } from '../data/published-pages';
+import '../styles/global.css';
+
+interface Props {
+  page?: { href: string; label: string };
+  showHeader?: boolean;
+  showFooter?: boolean;
+}
+
+const {
+  page = getCurrentPage(Astro.url.pathname),
+  showHeader = true,
+  showFooter = true,
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang={siteLanguage}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style is:inline media="(prefers-reduced-motion: no-preference)">
+      @view-transition {
+        navigation: auto;
+      }
+    </style>
+    <link rel="icon" href="/icons/websiteicon.svg" type="image/svg+xml" sizes="any" />
+    <slot name="head">
+      <title>{page.label} | {siteName}</title>
+      <meta name="robots" content="noindex" />
+    </slot>
+  </head>
+  <body>
+    <LoadingBar />
+    <a class="skip-link" href="#main-content">
+      Skip to content
+    </a>
+    <Header currentRoute={page.href} showNavigation={showHeader} />
+    <div class="content-frame page-frame">
+      <main id="main-content" class="page-content" tabindex="-1">
+        <slot>
+          <h1>{page.label}</h1>
+        </slot>
+      </main>
+    </div>
+    {showFooter && <Footer />}
+  </body>
+</html>
+
+<script>
+  import { enableOfflineAccess } from '../scripts/offline-access';
+
+  if (import.meta.env.PROD) enableOfflineAccess();
+
+  function preventImageAction(event: Event) {
+    if (!(event.target instanceof Element)) return;
+    if (!event.target.closest('img, canvas, svg, [data-image-shield]')) return;
+    if (event.type === 'copy' && document.getSelection()?.toString()) return;
+    event.preventDefault();
+  }
+
+  document.addEventListener('contextmenu', preventImageAction);
+  document.addEventListener('dragstart', preventImageAction);
+  document.addEventListener('copy', preventImageAction);
+</script>

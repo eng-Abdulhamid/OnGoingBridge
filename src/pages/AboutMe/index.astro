@@ -1,0 +1,156 @@
+---
+import { getImage, Image } from 'astro:assets';
+import bodyFont from '../../assets/fonts/dm-sans-latin.woff2?url';
+import headingFont from '../../assets/fonts/sora-latin.woff2?url';
+import portrait from '../../assets/images/who-is-hani/about-me.avif';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageMetadata from '../../components/layout/PageMetadata.astro';
+import ImageViewer from '../../components/ui/ImageViewer.astro';
+import ImageViewerTrigger from '../../components/ui/ImageViewerTrigger.astro';
+import { cvPage } from '../../data/cv';
+import { publishedPages } from '../../data/published-pages';
+
+const { profile } = publishedPages;
+const { name, jobTitle } = profile.person;
+const portraitAlt = `${name} holding a globe`;
+const fullSizePortrait = await getImage({ src: portrait, format: 'webp', quality: 'high' });
+---
+
+<BaseLayout>
+  <Fragment slot="head">
+    <link rel="preload" href={bodyFont} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={headingFont} as="font" type="font/woff2" crossorigin />
+    <PageMetadata page={profile} image={portrait} imageAlt={portraitAlt} />
+  </Fragment>
+  <div class="profile">
+    <header class="profile-intro">
+      <h1>{name}</h1>
+      <p class="profile-role">{jobTitle}</p>
+      <p class="profile-focus">Translation Industry &amp; Career Development</p>
+    </header>
+    <ImageViewerTrigger
+      class="portrait"
+      image={{ ...portrait, src: fullSizePortrait.src }}
+      alt={portraitAlt}
+      label={`View photo of ${name}`}
+    >
+      <Image
+        src={portrait}
+        alt={portraitAlt}
+        format="webp"
+        quality="high"
+        widths={[320, 480, 640, 912, portrait.width]}
+        sizes="(min-width: 48em) min(31vw, 24rem), 16rem"
+        loading="eager"
+        fetchpriority="high"
+      />
+    </ImageViewerTrigger>
+    <div class="biography">
+      <p>
+        Since 2011, I have specialised in marketing and business development for freelance
+        translators, supporting over 100 translators in developing their careers and reaching
+        international clients.
+      </p>
+      <p>
+        I combine market research and hands-on mentoring to help translators show clients where
+        their expertise fits. I advise on finding clients, setting rates, negotiating terms and
+        managing client relationships.
+      </p>
+      <p>
+        I guide translators through each assignment, from bidding and agreeing terms to delivering
+        the work and following up on payment.
+      </p>
+      <p>
+        I also aim to share my industry experience through university collaboration, guest lectures
+        and workshops, helping translation students develop the marketing and business skills needed
+        to enter the translation market before graduation.
+      </p>
+      <p>
+        Read my{' '}
+        <a href={publishedPages.openingDoors.href}>career guidance for freelance translators</a>
+        or see how I help translators{' '}
+        <a href={publishedPages.work.href}>find translation clients</a>.
+      </p>
+      <p>
+        <a class="profile-cv" href={cvPage.href}>
+          Read my CV
+        </a>
+      </p>
+    </div>
+  </div>
+  <ImageViewer />
+</BaseLayout>
+
+<style>
+  .profile {
+    display: grid;
+    grid-template-areas: 'intro' 'portrait' 'biography';
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--space-5);
+  }
+
+  .profile-intro {
+    grid-area: intro;
+    overflow-wrap: anywhere;
+  }
+
+  .profile-role {
+    margin-block-start: var(--space-2);
+    color: var(--primary);
+    font-size: var(--type-h4);
+    font-weight: 600;
+  }
+
+  .profile-focus {
+    margin-block-start: var(--space-1);
+    color: var(--primary);
+  }
+
+  .portrait {
+    grid-area: portrait;
+    inline-size: 100%;
+    max-inline-size: 16rem;
+    align-self: start;
+  }
+  .portrait:enabled {
+    cursor: zoom-in;
+  }
+  .portrait img {
+    inline-size: 100%;
+  }
+
+  .biography {
+    grid-area: biography;
+    max-inline-size: 65ch;
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+  }
+
+  p {
+    margin: 0;
+  }
+  .biography p + p {
+    margin-block-start: var(--space-4);
+  }
+
+  .profile-cv {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--target);
+    color: var(--primary);
+    font-weight: 650;
+    text-underline-offset: 0.2em;
+  }
+
+  @media (min-width: 48em) {
+    .profile {
+      grid-template-areas: 'portrait intro' 'portrait biography';
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+      grid-template-rows: auto 1fr;
+      column-gap: clamp(var(--space-5), 4vw, 4rem);
+    }
+    .portrait {
+      max-inline-size: 24rem;
+    }
+  }
+</style>

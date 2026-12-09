@@ -1,0 +1,64 @@
+@property --font-scale {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
+}
+
+:root {
+  --black: #000000;
+  --white: #ffffff;
+  --paper: var(--black);
+  --ink: var(--white);
+  --accent: #ff6b35;
+  --accent-ink: var(--paper);
+  --colour-scheme: dark;
+  --link-hover: color-mix(in srgb, var(--accent) 88%, var(--paper));
+  --primary: var(--ink);
+  --secondary: color-mix(in srgb, var(--ink) 60%, var(--paper));
+  --muted-ink: color-mix(in srgb, var(--ink) 72%, var(--paper));
+  --hairline: color-mix(in srgb, var(--ink) 22%, transparent);
+  --header-rule: color-mix(in srgb, var(--ink) 18%, var(--paper));
+  --scrollbar-thumb: color-mix(in srgb, var(--ink) 40%, var(--paper));
+  --scrollbar-thumb-hover: var(--secondary);
+  --glass: color-mix(in srgb, var(--ink) 9%, transparent);
+  --surface: color-mix(in srgb, var(--paper) 94%, transparent);
+  --font-body: 'DM Sans', system-ui, sans-serif;
+  --font-heading: 'Sora', system-ui, sans-serif;
+  --font-scale: 1;
+  --type-small: calc(0.875rem * var(--font-scale));
+  --type-body: calc(1rem * var(--font-scale));
+  --type-h1: calc(clamp(1.875rem, 4vw, 3rem) * var(--font-scale));
+  --type-h2: calc(clamp(1.5rem, 3vw, 2.375rem) * var(--font-scale));
+  --type-h3: calc(1.25rem * var(--font-scale));
+  --type-h4: calc(1.125rem * var(--font-scale));
+  --body-leading: 1.5;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --gutter: clamp(1rem, 4vw, 4rem);
+  --page-inset: clamp(1.5rem, 5vw, 5rem);
+  --content-width: 78rem;
+  --shell-width: min(calc(100vw - 2 * var(--gutter)), var(--content-width));
+  --target: 2.75rem;
+  --utility-height: 3.25rem;
+  --header-height: 3.25rem;
+  --chrome-height: var(--header-height);
+  --panel-width: 13rem;
+  --radius-panel: 1rem;
+  --radius-pill: 100vmax;
+  --line: 1px solid var(--hairline);
+  --dash-length: 4px;
+  --dash-period: 9px;
+  --dash-pattern:
+    var(--hairline) 0 var(--dash-length), transparent var(--dash-length) var(--dash-period);
+  --dash-inline: repeating-linear-gradient(to right, var(--dash-pattern));
+  --dash-block: repeating-linear-gradient(to bottom, var(--dash-pattern));
+  --duration: 320ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root[data-accessibility-open] {
+  --chrome-height: calc(var(--header-height) + var(--utility-height));
+}

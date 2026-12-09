@@ -1,0 +1,340 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageMetadata from '../../components/layout/PageMetadata.astro';
+import portrait from '../../assets/images/who-is-hani/hani-portrait.webp';
+import { publishedPages } from '../../data/published-pages';
+import { translatorVoices } from '../../data/translator-voices';
+
+const page = publishedPages.translatorVoices;
+const { name } = publishedPages.profile.person;
+---
+
+<BaseLayout>
+  <PageMetadata
+    slot="head"
+    page={page}
+    image={portrait}
+    imageAlt={`Portrait of ${name}`}
+    sections={translatorVoices}
+  />
+
+  <div class="voices-page">
+    <header class="voices-cover">
+      <span class="cover-mark" aria-hidden="true"></span>
+      <h1>{page.label}</h1>
+      <p class="voices-subtitle">
+        <em>What translators learnt on the job</em>
+      </p>
+      <p>
+        These translators came to freelance work from different backgrounds. They describe what it
+        took to find clients, set rates and build a practice.
+      </p>
+    </header>
+
+    <nav class="voice-index" aria-label="Jump to a translator’s experience">
+      <ul>
+        {translatorVoices.map(({ id, initials, title }) => (
+          <li>
+            <a href={`#${id}`}>
+              <span class="index-initials">{initials}</span>
+              <span class="index-cue" aria-hidden="true">
+                ↓
+              </span>
+              <span class="index-topic">{title}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <div class="voice-entries">
+      {translatorVoices.map(({ id, initials, title, paragraphs: [lead, ...paragraphs] }) => (
+        <figure class="voice-entry" id={id} tabindex="-1" aria-labelledby={`${id}-caption`}>
+          <figcaption id={`${id}-caption`}>
+            <h2 id={`${id}-title`}>
+              <span class="voice-initials">{initials}</span>
+              <span class="voice-topic">{title}</span>
+            </h2>
+          </figcaption>
+          <blockquote>
+            <span class="quote-mark" aria-hidden="true"></span>
+            <p>
+              <strong>{lead}</strong>
+            </p>
+            {paragraphs.map((paragraph) => (
+              <p>{paragraph}</p>
+            ))}
+          </blockquote>
+        </figure>
+      ))}
+    </div>
+
+    <section class="voice-follow-up" id="professional-references" aria-labelledby="hear-more-title">
+      <h2 id="hear-more-title">Professional References</h2>
+      <div>
+        <p>These are six of the translators I have worked with since 2011.</p>
+        <p>
+          You can <a href={publishedPages.contact.href}>request further references</a>. I can share
+          them with the translators’ consent.
+        </p>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .voices-page {
+    --voice-accent: var(--ink);
+    --voice-rule: color-mix(in srgb, var(--voice-accent) 40%, var(--paper));
+    --voice-inset: clamp(1rem, 5vw, 4rem);
+    max-inline-size: 68rem;
+    margin-inline: auto;
+  }
+
+  .voices-cover {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    padding: clamp(2rem, 6vw, 5rem) var(--voice-inset);
+    background: var(--glass);
+    color: var(--ink);
+  }
+
+  .voices-cover h1 {
+    max-inline-size: 11ch;
+    font-size: calc(clamp(2rem, 7.2vw, 6.25rem) * var(--font-scale));
+    font-weight: 530;
+    letter-spacing: -0.045em;
+    line-height: 1.04;
+    overflow-wrap: anywhere;
+  }
+
+  .voices-cover p {
+    max-inline-size: 55ch;
+    margin: var(--space-4) 0 0;
+    font-size: var(--type-h4);
+    text-wrap: pretty;
+  }
+
+  .voices-cover .voices-subtitle {
+    font-weight: 650;
+  }
+
+  .cover-mark,
+  .quote-mark {
+    position: absolute;
+    -webkit-user-select: none;
+    user-select: none;
+    pointer-events: none;
+  }
+
+  .cover-mark::before,
+  .quote-mark::before {
+    content: '“';
+  }
+
+  .cover-mark {
+    z-index: -1;
+    inset: 0 clamp(var(--space-2), 5vw, 4rem) auto auto;
+    color: color-mix(in srgb, var(--voice-accent) 15%, var(--paper));
+    font: 600 clamp(8rem, 29vw, 28rem) / 1 var(--font-heading);
+  }
+
+  .voice-index ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1px;
+    margin: 0;
+    padding: 1px 0;
+    background: var(--voice-rule);
+    list-style: none;
+  }
+
+  .voice-index li {
+    display: flex;
+    min-inline-size: 0;
+  }
+
+  .voice-index a {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-content: start;
+    align-items: baseline;
+    gap: var(--space-1);
+    inline-size: 100%;
+    padding: var(--space-3);
+    background: var(--paper);
+    color: var(--voice-accent);
+    font-size: var(--type-small);
+    line-height: 1.35;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+
+  .voice-index a:is(:hover, :focus-visible) {
+    background: color-mix(in srgb, var(--voice-accent) 10%, var(--paper));
+    color: var(--link-hover);
+  }
+
+  .voice-index a:is(:hover, :focus-visible) .index-topic {
+    text-decoration: underline;
+    text-underline-offset: 0.16em;
+  }
+
+  .voice-index a:focus-visible {
+    outline-offset: -4px;
+  }
+
+  .index-initials {
+    font-family: var(--font-heading);
+    font-size: var(--type-h3);
+    font-weight: 650;
+    letter-spacing: -0.04em;
+  }
+
+  .index-cue {
+    font-size: var(--type-body);
+  }
+
+  .index-topic {
+    grid-column: 1 / -1;
+  }
+
+  .voice-entries {
+    margin-block: clamp(1.5rem, 5vw, 4rem);
+  }
+
+  .voice-entry {
+    --quote-surface: var(--paper);
+    --quote-gutter: clamp(1.25rem, 3.5vw, 2.5rem);
+    display: grid;
+    grid-template-columns: minmax(0, 44rem);
+    justify-content: center;
+    gap: var(--space-4);
+    margin: 0;
+    padding: clamp(1.75rem, 5vw, 4rem) var(--voice-inset);
+    border-block-end: 1px solid var(--voice-rule);
+    scroll-margin-block-start: var(--space-3);
+  }
+
+  .voice-entry:target {
+    --quote-surface: color-mix(in srgb, var(--voice-accent) 5%, var(--paper));
+    background: var(--quote-surface);
+  }
+
+  .voice-entry figcaption {
+    padding-inline-start: calc(1px + var(--quote-gutter));
+  }
+
+  .voice-entry h2 {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0;
+    color: var(--voice-accent);
+    overflow-wrap: anywhere;
+  }
+
+  .voice-initials {
+    font-size: calc(clamp(2.55rem, 5vw, 3.75rem) * var(--font-scale));
+    font-weight: 650;
+    line-height: 1;
+    letter-spacing: -0.045em;
+  }
+
+  .voice-topic {
+    font-family: var(--font-body);
+    font-size: var(--type-h4);
+    font-weight: 550;
+    line-height: 1.35;
+    text-wrap: balance;
+  }
+
+  blockquote {
+    position: relative;
+    margin: 0;
+    padding-inline-start: var(--quote-gutter);
+    border-inline-start: 1px solid var(--voice-rule);
+    font-size: var(--type-h4);
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+  }
+
+  .quote-mark {
+    inset-block-start: 0;
+    inset-inline-start: -1px;
+    inline-size: var(--quote-gutter);
+    padding-block-end: var(--space-1);
+    background: var(--quote-surface);
+    color: var(--voice-accent);
+    font: 650 calc(clamp(2rem, 3.5vw, 2.75rem) * var(--font-scale)) / 0.82 var(--font-heading);
+  }
+
+  blockquote p {
+    margin: 0;
+    text-wrap: pretty;
+  }
+
+  blockquote p:first-of-type {
+    color: var(--voice-accent);
+    font-size: calc(clamp(1.25rem, 2.15vw, 1.625rem) * var(--font-scale));
+    font-weight: 550;
+    line-height: 1.45;
+  }
+
+  blockquote p + p {
+    margin-block-start: var(--space-4);
+  }
+
+  .voice-follow-up {
+    display: grid;
+    gap: var(--space-4);
+    padding: clamp(1.75rem, 5vw, 3.5rem) var(--voice-inset);
+    background: var(--glass);
+    color: var(--ink);
+  }
+
+  .voice-follow-up h2 {
+    margin: 0;
+    font-weight: 520;
+    text-wrap: balance;
+  }
+
+  .voice-follow-up p {
+    max-inline-size: 58ch;
+    margin: 0;
+    font-size: var(--type-h4);
+    line-height: 1.65;
+    text-wrap: pretty;
+  }
+
+  .voice-follow-up p + p {
+    margin-block-start: var(--space-4);
+  }
+
+  .voice-follow-up a:focus-visible {
+    outline-color: currentColor;
+  }
+
+  @media (min-width: 40em) {
+    .voice-index ul {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 50em) {
+    .voice-follow-up {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+      gap: clamp(2rem, 6vw, 5rem);
+    }
+  }
+
+  @media (min-width: 62em) {
+    .voice-index ul {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+
+    .voice-index a {
+      padding: var(--space-4);
+    }
+  }
+</style>

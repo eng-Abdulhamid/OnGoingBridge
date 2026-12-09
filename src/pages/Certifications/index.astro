@@ -1,0 +1,87 @@
+---
+import bodyFont from '../../assets/fonts/dm-sans-latin.woff2?url';
+import headingFont from '../../assets/fonts/sora-latin.woff2?url';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CertificateIndex from '../../components/sections/CertificateIndex.astro';
+import CertificatePlate from '../../components/sections/CertificatePlate.astro';
+import ImageViewer from '../../components/ui/ImageViewer.astro';
+import { certifications, certificationGroups } from '../../data/certifications';
+import PageMetadata from '../../components/layout/PageMetadata.astro';
+import { publishedPages } from '../../data/published-pages';
+
+const certificateNumbers = new Map(certifications.map(({ id }, index) => [id, index + 1]));
+---
+
+<BaseLayout>
+  <Fragment slot="head">
+    <link rel="preload" href={bodyFont} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={headingFont} as="font" type="font/woff2" crossorigin />
+    <PageMetadata
+      page={publishedPages.certifications}
+      image={certifications[0].image}
+      imageAlt="Original construction and building engineering degree certificate"
+      sections={certifications}
+    />
+  </Fragment>
+  <div class="exhibition">
+    <header class="catalogue-cover">
+      <h1>{publishedPages.certifications.heading}</h1>
+      <p>Original degree, training and employment records.</p>
+    </header>
+    <CertificateIndex />
+    {certificationGroups.map(({ id, title, certificates }) => (
+      <section class="credential-group" aria-labelledby={id}>
+        <h2 id={id}>{title}</h2>
+        {certificates.map((certificate) => (
+          <CertificatePlate {certificate} number={certificateNumbers.get(certificate.id)!} />
+        ))}
+      </section>
+    ))}
+    <ImageViewer />
+  </div>
+</BaseLayout>
+
+<style>
+  .exhibition {
+    color: var(--primary);
+  }
+
+  .catalogue-cover {
+    padding-block: 0 clamp(1.25rem, 3vw, 2.5rem);
+    background: var(--dash-inline) left bottom / 100% 1px no-repeat;
+  }
+
+  h1 {
+    margin: 0;
+    max-inline-size: 19ch;
+    font-size: calc(clamp(2.1rem, 6vw, 5.6rem) * var(--font-scale));
+    font-weight: 450;
+    line-height: 1.04;
+    letter-spacing: -0.06em;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+  }
+
+  .catalogue-cover p {
+    margin: var(--space-4) 0 0;
+    font-size: var(--type-h4);
+  }
+
+  .credential-group {
+    margin-block-start: clamp(1.5rem, 4vw, 3.5rem);
+  }
+
+  .credential-group h2 {
+    margin: 0;
+    padding-block-end: var(--space-3);
+    border-block-end: var(--line);
+    font-size: var(--type-h2);
+    text-wrap: balance;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html:has(.exhibition):not([data-animations='off'])) {
+      scroll-behavior: smooth;
+    }
+  }
+</style>

@@ -1,0 +1,206 @@
+---
+import { navigation } from '../../data/navigation';
+import UtilityIcon from './UtilityIcon.astro';
+
+interface Props {
+  currentRoute: string;
+  showNavigation: boolean;
+}
+
+const { currentRoute, showNavigation } = Astro.props;
+---
+
+<div class="navbar" data-main-navigation>
+  {showNavigation && (
+    <>
+      <details class="menu-toggle">
+        <summary aria-controls="page-links">
+          <UtilityIcon name="menu" />
+          Menu
+        </summary>
+      </details>
+      <nav class="nav-expansion" id="page-links" aria-label="Main navigation">
+        <div class="page-links">
+          {navigation.map(({ href, label }) => (
+            <a href={href} aria-current={href === currentRoute ? 'page' : undefined}>
+              <span class="nav-label">
+                {label}
+                {href === currentRoute && <span class="nav-underline" aria-hidden="true"></span>}
+              </span>
+            </a>
+          ))}
+        </div>
+      </nav>
+    </>
+  )}
+  <button
+    type="button"
+    class="accessibility-trigger"
+    data-accessibility-trigger
+    aria-controls="accessibility-toolbar"
+    aria-expanded="false"
+    hidden
+  >
+    <UtilityIcon name="accessibility" />
+    Accessibility tools
+  </button>
+</div>
+
+<script>
+  import { enhanceNavigation } from '../../scripts/navigation';
+
+  const navigation = document.querySelector<HTMLElement>('[data-main-navigation]');
+  if (navigation) enhanceNavigation(navigation);
+</script>
+
+<style>
+  .navbar {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    min-block-size: calc(var(--header-height) - 1px);
+    max-inline-size: var(--content-width);
+    padding-inline: clamp(var(--space-2), 3vw, var(--space-5));
+    margin-inline: auto;
+  }
+
+  :global([data-large-navigation]) .navbar {
+    max-inline-size: none;
+  }
+
+  .menu-toggle {
+    display: var(--navigation-menu, none);
+    margin-inline-end: auto;
+  }
+
+  .nav-expansion {
+    position: var(--navigation-placement, static);
+    z-index: 1;
+    inset: 100% 0 auto;
+    display: var(--navigation-links, block);
+    margin-inline: auto 0;
+    background: var(--paper);
+  }
+
+  .menu-toggle[open] + .nav-expansion {
+    display: block;
+  }
+
+  .page-links {
+    display: var(--navigation-row, flex);
+    align-items: center;
+    max-block-size: max(var(--target), calc(100dvh - var(--chrome-height, var(--header-height))));
+    overflow-y: var(--navigation-overflow, visible);
+  }
+
+  .nav-label {
+    position: relative;
+  }
+
+  .nav-underline {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: -0.2em;
+    block-size: 2px;
+    background-color: var(--accent);
+    pointer-events: none;
+  }
+
+  a,
+  summary,
+  .accessibility-trigger:not([hidden]) {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-block-size: var(--target);
+    padding: var(--space-1) clamp(var(--space-2), 1.15vw, var(--space-4));
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font-size: var(--type-small);
+    font-weight: 550;
+    line-height: 1.25;
+    text-decoration: none;
+    touch-action: manipulation;
+  }
+
+  .page-links a {
+    justify-content: var(--navigation-alignment, center);
+    padding-inline: var(--navigation-link-gutter, clamp(var(--space-2), 1.15vw, var(--space-4)));
+    border-block-start: var(--navigation-block-rule, 0);
+  }
+
+  summary,
+  .accessibility-trigger:not([hidden]) {
+    font-size: clamp(0.875rem, var(--type-small), 1rem);
+  }
+
+  a:focus-visible,
+  summary:focus-visible,
+  .accessibility-trigger:focus-visible {
+    outline-offset: -3px;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .page-links a + a::before,
+  .navbar:has(.nav-expansion) .accessibility-trigger::before {
+    position: absolute;
+    inset-block: 23%;
+    inset-inline-start: 0;
+    inline-size: 1px;
+    background-color: var(--header-rule);
+    pointer-events: none;
+    content: var(--navigation-inline-rule, '');
+  }
+
+  @media (hover: hover) {
+    a:hover,
+    summary:hover,
+    .accessibility-trigger:hover {
+      color: var(--link-hover);
+    }
+  }
+
+  .accessibility-trigger[aria-expanded='true'] {
+    color: var(--link-hover);
+  }
+
+  @media (max-width: 68em) {
+    .navbar {
+      --navigation-menu: block;
+      --navigation-links: none;
+      --navigation-placement: absolute;
+      --navigation-row: block;
+      --navigation-overflow: auto;
+      --navigation-alignment: flex-start;
+      --navigation-link-gutter: var(--space-5);
+      --navigation-block-rule: 1px solid var(--header-rule);
+      --navigation-inline-rule: none;
+    }
+  }
+
+  @media (68em < width <= 95em) {
+    :global([data-large-navigation]) .navbar {
+      --navigation-menu: block;
+      --navigation-links: none;
+      --navigation-placement: absolute;
+      --navigation-row: block;
+      --navigation-overflow: auto;
+      --navigation-alignment: flex-start;
+      --navigation-link-gutter: var(--space-5);
+      --navigation-block-rule: 1px solid var(--header-rule);
+      --navigation-inline-rule: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .nav-underline {
+      background: LinkText;
+    }
+  }
+</style>

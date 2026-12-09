@@ -1,0 +1,168 @@
+---
+import { Image } from 'astro:assets';
+import ImageViewerTrigger from '../ui/ImageViewerTrigger.astro';
+import { workSteps } from '../../data/work-steps';
+import { publishedPages } from '../../data/published-pages';
+---
+
+<section class="work-process" aria-labelledby="work-together-title">
+  <header class="process-masthead">
+    <h1 id="work-together-title">{publishedPages.work.heading}</h1>
+  </header>
+  <div class="chapters">
+    {workSteps.map((step, index) => (
+      <article class="work-step" id={step.id} aria-labelledby={`${step.id}-title`}>
+        <div class="chapter-copy">
+          <h2 id={`${step.id}-title`}>
+            {step.number}. {step.title}
+          </h2>
+          {step.paragraphs.map((paragraph) => (
+            <p>{paragraph}</p>
+          ))}
+        </div>
+        <div class="chapter-art">
+          <ImageViewerTrigger
+            class="chapter-image"
+            image={step.image}
+            alt={step.alt}
+            label={`View image for ${step.title}`}
+          >
+            <Image
+              src={step.image}
+              alt={step.alt}
+              format="avif"
+              quality={72}
+              widths={[320, 480, 720, 960]}
+              sizes={`${index ? 'auto, ' : ''}(max-width: 43em) 80vw, min(40vw, 32rem)`}
+              loading={index ? 'lazy' : 'eager'}
+              fetchpriority={index ? undefined : 'high'}
+            />
+          </ImageViewerTrigger>
+        </div>
+      </article>
+    ))}
+  </div>
+</section>
+
+<style>
+  .work-process {
+    --work-title-size: calc(clamp(1.8rem, 3.25vw, 3rem) * var(--font-scale));
+    --masthead-inset: clamp(0.75rem, 1.5vw, 1.1rem);
+    --chapter-gap: clamp(1.75rem, 5.2vw, 5rem);
+    padding-inline: var(--work-inset);
+  }
+  .process-masthead {
+    position: sticky;
+    inset-block-start: var(--chrome-height);
+    z-index: 1;
+    padding-block: var(--masthead-inset);
+    background: var(--paper);
+    border-block-end: 1px solid var(--work-rule);
+  }
+  h1,
+  h2 {
+    margin: 0;
+    font-weight: 490;
+    letter-spacing: -0.05em;
+    line-height: 1.08;
+    text-wrap: balance;
+  }
+  h1 {
+    font-size: var(--work-title-size);
+  }
+  .work-step {
+    display: grid;
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    align-items: center;
+    column-gap: var(--chapter-gap);
+    padding-block: clamp(2rem, 4.75vw, 4rem);
+    scroll-margin-block-start: calc(2 * var(--masthead-inset) + 1.08 * var(--work-title-size));
+    background: var(--dash-inline) top left / 100% 1px no-repeat;
+  }
+  .chapter-copy {
+    grid-area: 1 / 2;
+  }
+  .chapter-art {
+    grid-area: 1 / 1;
+  }
+  .work-step:nth-child(even) .chapter-copy {
+    grid-column: 1;
+  }
+  .work-step:nth-child(even) .chapter-art {
+    grid-column: 2;
+  }
+  h2 {
+    font-size: calc(clamp(1.65rem, 3.4vw, 3.4rem) * var(--font-scale));
+  }
+  .chapter-copy p {
+    margin: 1rem 0 0;
+    max-inline-size: 58ch;
+    color: var(--ink);
+    font-size: calc(clamp(1.125rem, 1.65vw, 1.3125rem) * var(--font-scale));
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+  .chapter-art {
+    position: relative;
+    overflow: hidden;
+    background: var(--glass);
+  }
+  .chapter-image {
+    display: block;
+    inline-size: 100%;
+  }
+  .chapter-image:enabled {
+    cursor: zoom-in;
+  }
+  .chapter-image:focus-visible {
+    outline-offset: -3px;
+  }
+  .chapter-art img {
+    width: 100%;
+  }
+  .work-step:first-child .chapter-art img {
+    aspect-ratio: 1.18;
+    object-fit: cover;
+  }
+  @media (max-width: 43em) {
+    .work-process {
+      --work-title-size: calc(clamp(1.5rem, 7.5vw, 1.8rem) * var(--font-scale));
+    }
+
+    .work-step {
+      grid-template-columns: 1fr;
+      row-gap: 1rem;
+      scroll-margin-block-start: calc(2 * var(--masthead-inset) + 2.16 * var(--work-title-size));
+    }
+    .chapter-copy {
+      display: contents;
+    }
+    .work-step .chapter-art,
+    .work-step:nth-child(even) .chapter-art {
+      grid-area: 2 / 1;
+    }
+    .chapter-copy p {
+      margin: 0;
+    }
+    .work-step:first-child .chapter-art img {
+      aspect-ratio: 1.5;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      :global(html[data-animations='on']) .chapter-art img {
+        animation: settle-image linear both;
+        animation-timeline: view();
+        animation-range: entry 0% cover 42%;
+      }
+      @keyframes settle-image {
+        from {
+          transform: scale(1.05);
+        }
+        to {
+          transform: scale(1);
+        }
+      }
+    }
+  }
+</style>

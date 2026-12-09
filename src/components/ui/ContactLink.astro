@@ -1,0 +1,82 @@
+---
+import ContactIcon from './ContactIcon.astro';
+import type { ContactIconName } from '../../data/contact';
+
+interface Props {
+  href: string;
+  icon: ContactIconName;
+  accessibleName?: string;
+}
+
+const { href, icon, accessibleName } = Astro.props;
+const opensInNewTab = href.startsWith('https://');
+const newTabNoticeId = `contact-${icon}-new-tab`;
+---
+
+<a
+  class="contact-link"
+  href={href}
+  target={opensInNewTab ? '_blank' : undefined}
+  rel={opensInNewTab ? 'noopener' : undefined}
+  aria-label={accessibleName}
+  aria-describedby={opensInNewTab ? newTabNoticeId : undefined}
+>
+  <span class="contact-link-icon">
+    <ContactIcon name={icon} />
+  </span>
+  <span class="contact-link-copy">
+    <span class="contact-link-text">
+      <slot />
+    </span>
+    {opensInNewTab && (
+      <span class="contact-link-arrow" aria-hidden="true">
+        ↗
+      </span>
+    )}
+  </span>
+  {opensInNewTab && (
+    <span id={newTabNoticeId} hidden>
+      Opens in a new tab
+    </span>
+  )}
+</a>
+
+<style>
+  .contact-link {
+    display: inline-flex;
+    min-block-size: var(--target);
+    max-inline-size: 100%;
+    align-items: flex-start;
+    gap: var(--space-2);
+    padding-block: max(var(--space-1), calc((var(--target) - 1.35em) / 2));
+    text-decoration: none;
+  }
+
+  .contact-link-icon {
+    flex: none;
+    display: grid;
+    align-items: center;
+    min-block-size: 1.35em;
+  }
+
+  .contact-link-copy {
+    min-inline-size: 0;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+
+  .contact-link-text {
+    font-weight: 620;
+    text-decoration: underline 1px;
+    text-underline-offset: 0.22em;
+  }
+
+  .contact-link:hover .contact-link-text {
+    text-decoration-thickness: 0.13em;
+  }
+
+  .contact-link-arrow {
+    margin-inline-start: var(--space-1);
+    font-size: 0.85em;
+  }
+</style>

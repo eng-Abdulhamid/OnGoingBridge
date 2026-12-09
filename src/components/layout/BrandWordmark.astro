@@ -1,0 +1,121 @@
+---
+import { siteName } from '../../data/published-pages';
+---
+
+<svg
+  class="brand-wordmark"
+  viewBox="0 0 1200 154"
+  role="img"
+  aria-label={siteName}
+  focusable="false"
+  data-brand-wordmark
+>
+  <defs>
+    <text
+      class="wordmark-lettering"
+      id="footer-wordmark-lettering"
+      x="600"
+      y="111"
+      text-anchor="middle"
+      textLength="1180"
+      lengthAdjust="spacingAndGlyphs"
+    >
+      On Going Bridge
+    </text>
+    <radialGradient id="footer-wordmark-falloff">
+      <stop offset="0" stop-color="white" />
+      <stop offset="0.34" stop-color="white" stop-opacity="0.9" />
+      <stop offset="0.72" stop-color="white" stop-opacity="0.32" />
+      <stop offset="1" stop-color="white" stop-opacity="0" />
+    </radialGradient>
+    <mask
+      id="footer-wordmark-mask"
+      maskUnits="userSpaceOnUse"
+      x="0"
+      y="0"
+      width="1200"
+      height="154"
+    >
+      <circle r="114" fill="url(#footer-wordmark-falloff)" data-wordmark-light />
+    </mask>
+    <filter id="footer-wordmark-glow">
+      <feGaussianBlur stdDeviation="3" />
+    </filter>
+  </defs>
+  <rect width="1200" height="154" fill="none" pointer-events="all" />
+  <use class="wordmark-base" href="#footer-wordmark-lettering" />
+  <g class="wordmark-outline" mask="url(#footer-wordmark-mask)" fill="none">
+    <use
+      href="#footer-wordmark-lettering"
+      filter="url(#footer-wordmark-glow)"
+      stroke-width="3.5"
+      opacity="0.56"
+    />
+    <use href="#footer-wordmark-lettering" stroke-width="1.45" />
+  </g>
+</svg>
+
+<script>
+  import { bindWordmarkLight } from '../../scripts/wordmark-light';
+
+  const wordmark = document.querySelector<SVGSVGElement>('[data-brand-wordmark]');
+  const light = wordmark?.querySelector<SVGCircleElement>('[data-wordmark-light]');
+
+  if (wordmark && light) bindWordmarkLight(wordmark, light);
+</script>
+
+<style>
+  .brand-wordmark {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+  }
+
+  .wordmark-lettering {
+    font-family: var(--font-heading);
+    font-size: 140px;
+    font-weight: 800;
+    letter-spacing: -0.055em;
+  }
+
+  .wordmark-base {
+    fill: currentColor;
+    opacity: 0.05;
+  }
+
+  .wordmark-outline {
+    opacity: 0;
+    stroke: var(--accent);
+    stroke-linejoin: round;
+    pointer-events: none;
+    transition: opacity 220ms ease-out;
+  }
+
+  @media (any-hover: hover) and (any-pointer: fine) and (prefers-reduced-motion: no-preference) {
+    [data-wordmark-lit] .wordmark-outline {
+      opacity: 1;
+      transition-duration: 120ms;
+    }
+
+    :global(:root[data-animations='off']) .wordmark-outline {
+      opacity: 0;
+    }
+  }
+
+  @media (any-hover: none), (prefers-reduced-motion: reduce) {
+    .wordmark-base {
+      opacity: 0.08;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .wordmark-base {
+      fill: CanvasText;
+      opacity: 0.65;
+    }
+
+    .wordmark-outline {
+      display: none;
+    }
+  }
+</style>

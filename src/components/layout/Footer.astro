@@ -1,0 +1,47 @@
+---
+import { emailContact, whatsappContact } from '../../data/contact';
+import BrandWordmark from './BrandWordmark.astro';
+---
+
+<footer class="site-footer">
+  <BrandWordmark />
+  <div class="footer-contact">
+    <a href={emailContact.href}>{emailContact.detail}</a>
+    <a href={whatsappContact.href}>{whatsappContact.title}</a>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    --footer-inset: clamp(var(--space-4), 3vw, 3.5rem);
+    padding-block-start: clamp(var(--space-4), 3vw, 3rem);
+    padding-inline: var(--footer-inset);
+    background: var(--paper);
+    color: var(--ink);
+  }
+
+  .footer-contact {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    border-block-start: 1px solid color-mix(in srgb, currentColor 17%, transparent);
+    font-size: var(--type-small);
+    line-height: 1.25;
+  }
+
+  a {
+    display: flex;
+    align-items: center;
+    min-inline-size: 0;
+    min-block-size: var(--target);
+    padding-block: var(--space-1);
+    overflow-wrap: anywhere;
+    text-decoration-color: color-mix(in srgb, currentColor 38%, transparent);
+    text-underline-offset: 0.22em;
+  }
+
+  a:is(:hover, :focus-visible) {
+    text-decoration-color: currentColor;
+  }
+</style>

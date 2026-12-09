@@ -1,0 +1,78 @@
+---
+import UtilityIcon from './UtilityIcon.astro';
+
+interface Props {
+  label: string;
+  setting: 'lineHeight' | 'letterSpacing';
+}
+
+const { label, setting } = Astro.props;
+---
+
+<div class="reading-control">
+  <span class="reading-label">{label}</span>
+  <div class="reading-stepper" role="group" aria-label={label}>
+    <button
+      type="button"
+      data-reading-setting={setting}
+      data-reading-step="-1"
+      aria-label={`Decrease ${label.toLowerCase()}`}
+    >
+      <UtilityIcon name="minus" />
+    </button>
+    <output aria-label={label} data-reading-value={setting}>
+      Default
+    </output>
+    <button
+      type="button"
+      data-reading-setting={setting}
+      data-reading-step="1"
+      aria-label={`Increase ${label.toLowerCase()}`}
+    >
+      <UtilityIcon name="plus" />
+    </button>
+  </div>
+</div>
+
+<style>
+  .reading-control {
+    margin-block: var(--space-3);
+  }
+
+  .reading-label {
+    font-weight: 650;
+  }
+
+  .reading-stepper {
+    display: grid;
+    grid-template-columns: var(--target) 1fr var(--target);
+    align-items: center;
+    justify-items: center;
+    gap: var(--space-2);
+    margin-block-start: var(--space-1);
+  }
+
+  button {
+    display: grid;
+    place-items: center;
+    min-inline-size: var(--target);
+    min-block-size: var(--target);
+    padding: 0;
+    border: 1px solid var(--header-rule);
+    border-radius: 50%;
+    background: transparent;
+    color: inherit;
+    touch-action: manipulation;
+  }
+
+  button[aria-disabled='true'] {
+    opacity: 0.5;
+    cursor: default;
+  }
+
+  @media (hover: hover) {
+    button:hover:not([aria-disabled='true']) {
+      color: var(--link-hover);
+    }
+  }
+</style>
