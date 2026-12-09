@@ -10,6 +10,17 @@ interface Props {
 }
 
 const { currentRoute, showNavigation } = Astro.props;
+const logoArtwork = `${logo}#ongoingbridge-mark`;
+const logoSpectrum = [
+  { offset: '0%', colour: '#00e2ce', opacity: 0 },
+  { offset: '12%', colour: '#00e2ce', opacity: 0.92 },
+  { offset: '28%', colour: '#267aff', opacity: 1 },
+  { offset: '44%', colour: '#845bff', opacity: 1 },
+  { offset: '60%', colour: '#e64bbf', opacity: 1 },
+  { offset: '76%', colour: '#ff684e', opacity: 1 },
+  { offset: '90%', colour: '#f9aa37', opacity: 0.88 },
+  { offset: '100%', colour: '#f9aa37', opacity: 0 },
+];
 ---
 
 <div class="navbar" data-main-navigation>
@@ -20,8 +31,43 @@ const { currentRoute, showNavigation } = Astro.props;
     draggable="false"
     data-image-shield
   >
-    <svg viewBox="36 136 1976 410" width="1976" height="410" aria-hidden="true" focusable="false">
-      <use href={`${logo}#ongoingbridge-mark`} />
+    <svg
+      class="brand-mark"
+      viewBox="36 136 1976 410"
+      width="1976"
+      height="410"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <defs>
+        <linearGradient id="header-logo-spectrum">
+          {logoSpectrum.map(({ offset, colour, opacity }) => (
+            <stop offset={offset} stop-opacity={opacity} style={{ '--wave-colour': colour }} />
+          ))}
+        </linearGradient>
+        <mask
+          id="header-logo-shape"
+          maskUnits="userSpaceOnUse"
+          mask-type="alpha"
+          x="36"
+          y="136"
+          width="1976"
+          height="410"
+        >
+          <use href={logoArtwork} />
+        </mask>
+      </defs>
+      <use href={logoArtwork} />
+      <g mask="url(#header-logo-shape)">
+        <rect
+          class="brand-wave"
+          x="36"
+          y="136"
+          width="1976"
+          height="410"
+          fill="url(#header-logo-spectrum)"
+        />
+      </g>
     </svg>
   </a>
   {showNavigation && (
@@ -101,13 +147,22 @@ const { currentRoute, showNavigation } = Astro.props;
     padding-inline: var(--space-1);
   }
 
-  .brand-home svg {
+  .brand-mark {
     display: block;
     inline-size: clamp(6.75rem, 11vw, 9.5rem);
     max-inline-size: 100%;
+    min-inline-size: 0;
     block-size: auto;
     pointer-events: none;
-    transform-origin: left center;
+  }
+
+  .brand-mark stop {
+    stop-color: color-mix(in srgb, var(--wave-colour) 64%, var(--ink));
+  }
+
+  .brand-wave {
+    opacity: 0;
+    transform-box: view-box;
   }
 
   .menu-toggle {
@@ -218,18 +273,19 @@ const { currentRoute, showNavigation } = Astro.props;
     color: var(--link-hover);
   }
 
-  @media (prefers-reduced-motion: no-preference) {
-    .brand-home svg {
-      transition: transform 160ms var(--ease-out);
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    :global(html:not([data-colour-monochrome])) .brand-home:hover .brand-wave {
+      animation: logo-colour-wave 1050ms cubic-bezier(0.38, 0, 0.32, 1) both;
     }
 
-    .brand-home:focus-visible svg {
-      transform: translateY(-1px) scale(1.025);
-    }
-
-    @media (hover: hover) {
-      .brand-home:hover svg {
-        transform: translateY(-1px) scale(1.025);
+    @keyframes logo-colour-wave {
+      from {
+        opacity: 1;
+        transform: translateX(100%);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(-100%);
       }
     }
   }
