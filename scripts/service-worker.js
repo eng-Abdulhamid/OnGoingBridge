@@ -30,13 +30,6 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET' || url.origin !== self.location.origin ||
       request.headers.has('Authorization') || request.headers.has('Range')) return;
 
-  const destination = redirects.get(url.pathname);
-  if (request.mode === 'navigate' && destination) {
-    url.pathname = destination;
-    event.respondWith(Response.redirect(url, 301));
-    return;
-  }
-
   if (request.mode === 'navigate' || (!url.search && entries.has(getPagePath(url.pathname)))) {
     event.respondWith(navigate(request, url, event.resultingClientId));
   } else if (!url.search && isAssetPath(url.pathname)) {
@@ -45,24 +38,46 @@ self.addEventListener('fetch', (event) => {
 });
 
 async function navigate(request, url, clientId) {
+  if (!url.search && isAssetPath(url.pathname)) {
+    return serveAsset(request, url.pathname, '').catch(offlinePage);
+  }
   try {
-    if (!url.search) {
-      if (isAssetPath(url.pathname)) return await serveAsset(request, url.pathname, '');
-      const path = getPagePath(url.pathname);
-      if (entries.has(path) && isPage(path)) {
-        const cache = await caches.open(cacheName);
-        const response = await cache.match(path);
-        if (response) {
-          if (clientId) await pinSnapshot(cache, clientId);
-          return response;
-        }
-      }
-    }
+    return await fetch(request, { cache: 'no-cache' });
   } catch {}
+  if (url.search) return offlinePage();
+  const fallback = await readOfflineNavigation(request, url, clientId).catch(() => null);
+  return fallback ?? offlinePage();
+}
+
+async function readOfflineNavigation(request, url, clientId) {
+  const destination = redirects.get(url.pathname);
+  if (request.mode === 'navigate' && destination) {
+    return Response.redirect(new URL(destination, url), 301);
+  }
+
+  const path = getPagePath(url.pathname);
+  if (!entries.has(path) || !isPage(path)) return null;
+  const cache = await caches.open(cacheName);
+  const response = await cache.match(path);
+  if (response && clientId) await pinSnapshot(cache, clientId);
+  return response;
+}
+
+async function serveAsset(request, path, clientId) {
+  if (path.startsWith('/_astro/')) {
+    const response = await readImmutableAsset(path).catch(() => null);
+    return response ?? fetch(request);
+  }
+
+  const pinned = await readPinnedAsset(path, clientId).catch(() => null);
+  if (pinned) return pinned;
+
   try {
     return await fetch(request);
-  } catch {
-    return offlinePage();
+  } catch (error) {
+    const response = await caches.match(path, { cacheName }).catch(() => null);
+    if (response) return response;
+    throw error;
   }
 }
 
@@ -85,29 +100,24 @@ async function pinSnapshot(cache, clientId) {
   await cache.put(clientPrefix + clientId, pin).catch(() => {});
 }
 
-async function serveAsset(request, path, clientId) {
-  try {
-    if (path.startsWith('/_astro/')) {
-      const response = await caches.match(path, { cacheName });
-      if (response) return response;
-      for (const name of await getReleaseCaches()) {
-        if (name === cacheName) continue;
-        const cached = await caches.match(path, { cacheName: name });
-        if (cached) return cached;
-      }
-    } else {
-      const names = await getReleaseCaches();
-      for (const name of names) {
-        if (!clientId || !await caches.match(clientPrefix + clientId, { cacheName: name })) continue;
-        const cached = await caches.match(path, { cacheName: name });
-        if (cached) return cached;
-        break;
-      }
-      const response = await caches.match(path, { cacheName });
-      if (response) return response;
-    }
-  } catch {}
-  return fetch(request);
+async function readImmutableAsset(path) {
+  const response = await caches.match(path, { cacheName });
+  if (response) return response;
+  for (const name of await getReleaseCaches()) {
+    if (name === cacheName) continue;
+    const cached = await caches.match(path, { cacheName: name });
+    if (cached) return cached;
+  }
+  return null;
+}
+
+async function readPinnedAsset(path, clientId) {
+  if (!clientId) return null;
+  for (const name of await getReleaseCaches()) {
+    if (!await caches.match(clientPrefix + clientId, { cacheName: name })) continue;
+    return caches.match(path, { cacheName: name });
+  }
+  return null;
 }
 
 async function checkForRelease(isReconnect) {

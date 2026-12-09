@@ -1,4 +1,5 @@
 import { publishedPages, siteLanguage, siteName, type PublishedPage } from './published-pages';
+import { contactProfiles } from './contact';
 
 export interface PageSection {
   id: string;
@@ -15,7 +16,7 @@ export function buildPageSchema(
   const { profile, openingDoors, work, contact } = publishedPages;
   const profileUrl = new URL(profile.href, site);
   const serviceUrl = new URL(openingDoors.href, site);
-  const personId = new URL('#hani-abusaada', site).href;
+  const personId = new URL('#abdulhamid-abusaada', site).href;
   const websiteId = new URL('#website', site).href;
   const brandId = new URL('#ongoingbridge', site).href;
   const serviceId = new URL('#translation-marketing', serviceUrl).href;
@@ -37,6 +38,7 @@ export function buildPageSchema(
     ...profile.person,
     url: profileUrl.href,
     image: isProfile ? image.href : undefined,
+    sameAs: contactProfiles.map(({ href }) => href),
   };
   const service = {
     '@type': 'Service',

@@ -122,7 +122,6 @@ const contactSrcset = `${responsiveContactImage.srcSet.attribute}, ${contactImag
 
   .contact-page {
     --contact-inset: clamp(1.25rem, 4vw, 4rem);
-    --contact-hero-shadow: var(--black);
   }
 
   .contact-content {
@@ -136,8 +135,8 @@ const contactSrcset = `${responsiveContactImage.srcSet.attribute}, ${contactImag
     display: grid;
     align-items: center;
     overflow: hidden;
-    background: var(--contact-hero-shadow);
-    color: var(--white);
+    background: var(--paper);
+    color: var(--ink);
   }
 
   .hero-image,
@@ -157,7 +156,7 @@ const contactSrcset = `${responsiveContactImage.srcSet.attribute}, ${contactImag
   .contact-hero::before {
     z-index: -1;
     content: '';
-    background: color-mix(in srgb, var(--contact-hero-shadow) 76%, transparent);
+    background: color-mix(in srgb, var(--paper) 87%, transparent);
   }
 
   .hero-content {
@@ -263,18 +262,39 @@ const contactSrcset = `${responsiveContactImage.srcSet.attribute}, ${contactImag
     }
 
     .contact-hero::before {
-      background:
-        linear-gradient(
-          color-mix(in srgb, var(--contact-hero-shadow) 72%, transparent) 8rem,
-          transparent 16rem
-        ),
-        linear-gradient(
-          90deg,
-          color-mix(in srgb, var(--contact-hero-shadow) 90%, transparent),
-          color-mix(in srgb, var(--contact-hero-shadow) 77%, transparent) 56%,
-          color-mix(in srgb, var(--contact-hero-shadow) 15%, transparent) 80%,
-          transparent
-        );
+      background: linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--paper) 94%, transparent),
+        color-mix(in srgb, var(--paper) 88%, transparent) 58%,
+        color-mix(in srgb, var(--paper) 24%, transparent) 79%,
+        transparent
+      );
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: --contact-hero) and (view-timeline-name: --contact-hero) {
+      .contact-hero {
+        --contact-image-drift: clamp(1.75rem, 5vw, 4.5rem);
+        view-timeline-name: --contact-hero;
+      }
+
+      :global(html:not([data-animations='off'])) .hero-image {
+        inset-block-start: calc(-1 * var(--contact-image-drift));
+        block-size: calc(100% + var(--contact-image-drift));
+        animation: contact-image-drift linear both;
+        animation-timeline: --contact-hero;
+        animation-range: exit;
+      }
+
+      @keyframes contact-image-drift {
+        from {
+          transform: translateY(0);
+        }
+        to {
+          transform: translateY(var(--contact-image-drift));
+        }
+      }
     }
   }
 </style>

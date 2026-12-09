@@ -1,224 +1,68 @@
 ---
-import { certifications, certificationGroups } from '../../data/certifications';
+import { certifications } from '../../data/certifications';
 ---
 
-<nav class="certificate-index" aria-label="Credential contents">
-  <button
-    class="contents-toggle"
-    type="button"
-    aria-controls="certificate-contents"
-    aria-expanded="false"
-    hidden
-  >
-    Contents <span>{certifications.length} documents</span>
-  </button>
-  <script is:inline>
-    const contentsToggle = document.currentScript.previousElementSibling;
-    contentsToggle.hidden = false;
-    contentsToggle.addEventListener('click', () => {
-      contentsToggle.setAttribute(
-        'aria-expanded',
-        String(contentsToggle.getAttribute('aria-expanded') !== 'true'),
-      );
-    });
-  </script>
-  <div class="index-collection" id="certificate-contents">
-    {certificationGroups.map(({ title, certificates }) => (
-      <div class="index-group">
-        <p class="index-group-title">{title}</p>
-        <ul role="list" aria-label={title}>
-          {certificates.map(({ id, title }) => (
-            <li>
-              <a href={'#' + id}>
-                <span class="title">{title}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </div>
-    ))}
-  </div>
+<nav aria-label="Certificate contents">
+  <details>
+    <summary>
+      Jump to a certificate
+      <span class="indicator" aria-hidden="true"></span>
+    </summary>
+    <ul role="list">
+      {certifications.map(({ id, title }) => (
+        <li>
+          <a href={'#' + id}>{title}</a>
+        </li>
+      ))}
+    </ul>
+  </details>
 </nav>
 
-<script>
-  import { bindSectionIndex } from '../../scripts/section-index';
-
-  const navigation = document.querySelector<HTMLElement>('.certificate-index')!;
-  const contentsToggle = navigation.querySelector<HTMLButtonElement>('.contents-toggle')!;
-
-  document.addEventListener('keydown', (event) => {
-    if (event.key !== 'Escape') return;
-    for (const link of navigation.querySelectorAll<HTMLElement>('a:is(:hover, :focus-visible)')) {
-      link.dataset.dismissed = '';
-    }
-    if (
-      contentsToggle.getClientRects().length &&
-      contentsToggle.getAttribute('aria-expanded') === 'true' &&
-      navigation.contains(document.activeElement)
-    ) {
-      contentsToggle.focus();
-      contentsToggle.setAttribute('aria-expanded', 'false');
-    }
-  });
-  navigation.addEventListener('pointerover', restoreTooltip);
-  navigation.addEventListener('focusin', restoreTooltip);
-  bindSectionIndex(navigation);
-
-  function restoreTooltip(event: PointerEvent | FocusEvent) {
-    if (!(event.target instanceof Element)) return;
-    const link = event.target.closest<HTMLAnchorElement>('a[data-dismissed]');
-    if (!link || (event.relatedTarget instanceof Node && link.contains(event.relatedTarget)))
-      return;
-    delete link.dataset.dismissed;
-  }
-</script>
-
 <style>
-  nav {
-    color: var(--primary);
-  }
-  ul {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-  }
-  .index-collection {
-    display: grid;
-    gap: var(--space-4) var(--space-5);
-    padding-block-start: var(--space-4);
-  }
-  .index-group-title {
-    margin: 0;
-    font-weight: 650;
+  details {
+    border-block: var(--line);
   }
 
-  .contents-toggle,
-  a {
+  summary {
     display: flex;
-    align-items: baseline;
+    justify-content: space-between;
+    align-items: center;
     gap: var(--space-3);
     min-block-size: var(--target);
-    padding: var(--space-3) 0;
-    background: var(--dash-inline) bottom / 100% 1px no-repeat;
-    text-align: start;
-  }
-
-  .contents-toggle {
-    align-items: center;
-    width: 100%;
-    border: 0;
+    padding: var(--space-2) 0;
     font-weight: 650;
   }
-  .contents-toggle[hidden] {
+
+  summary::-webkit-details-marker {
     display: none;
   }
-  .contents-toggle span {
-    display: none;
-    margin-inline-start: auto;
-    font-size: var(--type-small);
-    font-weight: 400;
-  }
-  .contents-toggle::after {
+
+  .indicator::before {
     content: '+';
-    margin-inline-start: auto;
-    font-size: 1.2em;
+    font-weight: 450;
+    font-size: 1.15em;
   }
-  .contents-toggle[aria-expanded='true']::after {
+
+  details[open] .indicator::before {
     content: '−';
   }
 
+  ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: 0 var(--space-5);
+    margin: 0;
+    padding: 0 0 var(--space-3);
+    list-style: none;
+  }
+
   a {
-    text-decoration: none;
-  }
-  .title {
-    line-height: 1.4;
-  }
-  a:is(:hover, :focus-visible) .title {
-    text-decoration: underline;
+    display: flex;
+    align-items: center;
+    min-block-size: var(--target);
+    padding-block: var(--space-2);
+    border-block-start: var(--line);
     text-underline-offset: 0.2em;
-  }
-  .contents-toggle[aria-expanded='false']:not([hidden]) ~ .index-collection {
-    display: none;
-  }
-
-  @media (max-width: 40em) {
-    .contents-toggle span {
-      display: inline;
-    }
-    .contents-toggle::after {
-      margin-inline-start: 0;
-    }
-  }
-
-  @media (min-width: 42em) {
-    .index-collection {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-  }
-
-  @media (min-width: 64em) and (min-height: 32em) and (hover: hover) {
-    nav {
-      position: fixed;
-      z-index: 2;
-      inset-inline-end: max(0px, calc((100% - var(--shell-width)) / 2 - 2.5rem));
-      inset-block-start: calc(50% + var(--chrome-height) / 2);
-      transform: translateY(-50%);
-      inline-size: 2.4rem;
-    }
-
-    .contents-toggle,
-    .index-group-title {
-      display: none;
-    }
-    .contents-toggle[aria-expanded='false']:not([hidden]) ~ .index-collection,
-    .index-collection {
-      display: block;
-      padding: 0;
-    }
-    .index-group + .index-group {
-      margin-block-start: var(--space-2);
-    }
-    a {
-      position: relative;
-      display: flex;
-      align-items: center;
-      min-block-size: 1.65rem;
-      padding: 0 var(--space-2);
-      background: none;
-    }
-
-    a::before {
-      content: '';
-      inline-size: 0.8rem;
-      border-block-start: 2px solid var(--secondary);
-      transition: inline-size var(--duration) var(--ease-out);
-    }
-
-    a:is([aria-current], :hover, :focus-visible)::before {
-      inline-size: 1.4rem;
-      border-color: currentColor;
-    }
-    a[aria-current]::before {
-      border-block-start-width: 3px;
-    }
-    .title {
-      position: absolute;
-      inset-inline-end: 100%;
-      inline-size: max-content;
-      max-inline-size: 25rem;
-      padding: var(--space-2) var(--space-3);
-      border: var(--line);
-      background: var(--paper);
-      color: inherit;
-      font-size: var(--type-small);
-      clip-path: inset(50%);
-      pointer-events: none;
-    }
-
-    a:not([data-dismissed]):is(:hover, :focus-visible) .title {
-      clip-path: none;
-      pointer-events: auto;
-      text-decoration: none;
-    }
+    overflow-wrap: anywhere;
   }
 </style>

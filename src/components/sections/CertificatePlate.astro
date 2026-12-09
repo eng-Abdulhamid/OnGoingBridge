@@ -2,214 +2,157 @@
 import { Image } from 'astro:assets';
 import ImagePlaceholder from '../ui/ImagePlaceholder.astro';
 import ImageViewerTrigger from '../ui/ImageViewerTrigger.astro';
-import type { certifications } from '../../data/certifications';
+import type { Certification } from '../../data/certifications';
 
 interface Props {
-  certificate: (typeof certifications)[number];
-  number: number;
+  certificate: Certification;
+  isFirst: boolean;
 }
 
 const {
-  certificate: { id, title, date, description, image },
-  number,
+  certificate: { id, title, description, image },
+  isFirst,
 } = Astro.props;
-const isPortrait = image.height > image.width;
-const folio = String(number).padStart(2, '0');
-const scanAlt = `Original scan of ${title}`;
-const scanWidths = [320, 480, 640, 860, 1164].filter((width) => width < image.width);
-const sizes = isPortrait
-  ? '(min-width: 52em) min(32vw, 25rem), min(68vw, 23rem)'
-  : '(min-width: 52em) min(48vw, 38rem), 80vw';
+const previewAlt = `Watermarked certificate for ${title}`;
+const previewSizes = '(min-width: 52em) min(43vw, 33rem), min(90vw, 43rem)';
 ---
 
-<figure
-  class:list={['plate', { portrait: isPortrait, opening: number === 1 }]}
-  id={id}
-  tabindex="-1"
-  aria-labelledby={id + '-title'}
->
+<article class="plate" id={id} tabindex="-1" aria-labelledby={id + '-title'}>
+  <h2 id={id + '-title'} data-certificate-title>
+    {title}
+  </h2>
   <ImageViewerTrigger
     class="mount"
     image={image}
-    alt={scanAlt}
-    label={`${folio} Enlarge ${title}`}
+    alt={previewAlt}
+    label={`Enlarge certificate for ${title}`}
     viewerTitle={title}
   >
-    <span class="folio" aria-hidden="true">
-      {folio}
-    </span>
     <ImagePlaceholder class="print">
       <Image
         src={image}
-        alt={scanAlt}
-        width={Math.min(860, image.width)}
-        style={`aspect-ratio: ${image.width} / ${image.height}`}
-        widths={[...scanWidths, Math.min(image.width, 1440)]}
-        sizes={number === 1 ? sizes : 'auto, ' + sizes}
+        alt={previewAlt}
+        width={640}
+        widths={[352, 640, 960]}
+        sizes={isFirst ? previewSizes : 'auto, ' + previewSizes}
         format="webp"
-        quality={85}
-        loading={number === 1 ? 'eager' : 'lazy'}
-        fetchpriority={number === 1 ? 'high' : undefined}
+        quality={81}
+        loading={isFirst ? 'eager' : 'lazy'}
+        fetchpriority={isFirst ? 'high' : undefined}
+        draggable="false"
       />
     </ImagePlaceholder>
-    <span class="enlarge" aria-hidden="true">
-      Enlarge <span>↗</span>
+    <span class="preview-title" aria-hidden="true">
+      {title}
     </span>
   </ImageViewerTrigger>
-  <figcaption>
-    <span class="date">{date}</span>
-    <h3 id={id + '-title'}>{title}</h3>
-    <p>{description}</p>
-  </figcaption>
-</figure>
+  <p>
+    {description.map((part) =>
+      typeof part === 'string' ? part : <a href={part.href}>{part.title}</a>,
+    )}
+  </p>
+</article>
 
 <style>
   .plate {
     display: grid;
-    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+    grid-template-areas: 'title' 'preview' 'description';
+    grid-template-columns: minmax(0, 1fr);
     align-items: center;
-    gap: clamp(1.5rem, 3.8vw, 3.6rem);
-    margin: 0;
-    padding-block: clamp(2.5rem, 5.5vw, 5rem);
-    background: var(--dash-inline) left bottom / 100% 1px no-repeat;
+    gap: var(--space-4);
+    padding-block: clamp(2rem, 5.5vw, 4.8rem);
+    border-block-end: var(--line);
     scroll-margin-block-start: var(--space-3);
   }
 
-  .opening {
-    padding-block-start: clamp(1.25rem, 2.5vw, 2rem);
+  .plate:first-child {
+    padding-block-start: clamp(1.5rem, 3vw, 2.75rem);
+  }
+
+  h2 {
+    grid-area: title;
+    align-self: end;
+    justify-self: start;
+    margin: 0;
+    max-inline-size: 24ch;
+    font-size: calc(clamp(1.45rem, 3vw, 2.5rem) * var(--font-scale));
+    font-weight: 500;
+    letter-spacing: -0.047em;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
   }
 
   .mount {
+    grid-area: preview;
     position: relative;
-    display: grid;
-    place-items: center;
+    display: block;
     inline-size: 100%;
-    padding: clamp(2.8rem, 4.6vw, 4.4rem) clamp(1.4rem, 3.3vw, 3rem);
-    background-color: color-mix(in srgb, var(--secondary) 18%, var(--paper));
-    color: var(--primary);
-    text-decoration: none;
+    margin: 0;
+    border: var(--line);
+    padding: clamp(var(--space-2), 1.7vw, var(--space-4));
+    background: var(--glass);
+    touch-action: manipulation;
+  }
+
+  .mount:enabled {
     cursor: zoom-in;
-  }
-
-  .folio,
-  .enlarge {
-    position: absolute;
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-    font-size: var(--type-small);
-    line-height: 1;
-  }
-
-  .folio {
-    inset: var(--space-4) auto auto var(--space-4);
-    font-family: var(--font-heading);
-    font-variant-numeric: tabular-nums;
-  }
-
-  .folio::before {
-    content: '';
-    inline-size: 1.4rem;
-    border-block-start: 1px solid currentColor;
-  }
-  .enlarge {
-    inset: auto var(--space-4) var(--space-3) auto;
-  }
-  .enlarge span {
-    font-size: 1.2em;
   }
 
   .print {
     inline-size: 100%;
     background: var(--paper);
-    box-shadow:
-      0 2px 4px var(--glass),
-      0 0.6rem 1.4rem -0.6rem color-mix(in srgb, var(--primary) 36%, transparent);
-    transition: transform var(--duration) var(--ease-out);
   }
 
   .print :global(img) {
     inline-size: 100%;
     block-size: auto;
   }
-  .portrait .print {
-    max-inline-size: 25rem;
-  }
 
-  .date {
-    display: block;
+  .preview-title {
+    position: absolute;
+    inset: auto 0 0;
+    padding: var(--space-2) var(--space-3);
+    border-block-start: var(--line);
+    background: var(--paper);
+    color: var(--ink);
     font-size: var(--type-small);
-    font-variant-numeric: tabular-nums;
-    font-weight: 550;
+    font-weight: 600;
+    text-align: start;
+    line-height: 1.35;
+    opacity: 0;
+    pointer-events: none;
+    overflow-wrap: anywhere;
+    transition: opacity var(--duration) var(--ease-out);
   }
 
-  h3 {
-    margin: var(--space-3) 0 var(--space-4);
-    font-size: calc(clamp(1.55rem, 2.45vw, 2.4rem) * var(--font-scale));
-    font-weight: 480;
-    letter-spacing: -0.05em;
-    line-height: 1.16;
-    text-wrap: balance;
+  .mount:is(:hover, :focus-visible) .preview-title {
+    opacity: 1;
   }
 
   p {
-    max-inline-size: 48ch;
+    grid-area: description;
+    align-self: start;
+    max-inline-size: 57ch;
     margin: 0;
-    color: var(--ink);
     line-height: 1.65;
+    overflow-wrap: anywhere;
+  }
+
+  a {
+    text-decoration-thickness: 0.08em;
+    text-underline-offset: 0.18em;
   }
 
   @media (min-width: 52em) {
-    .portrait {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
-    }
-    .portrait .mount {
-      grid-column: 2;
-      grid-row: 1;
-    }
-    .portrait figcaption {
-      grid-area: 1 / 1;
-      position: sticky;
-      align-self: start;
-      inset-block-start: calc(var(--chrome-height) + var(--space-5));
-      padding-block-start: var(--space-4);
-    }
-  }
-
-  @media (max-width: 51.99em) {
     .plate {
-      grid-template-columns: minmax(0, 1fr);
-      gap: var(--space-5);
+      grid-template-areas: 'title preview' 'description preview';
+      grid-template-columns: minmax(0, 0.96fr) minmax(0, 1.04fr);
+      column-gap: clamp(2rem, 5vw, 5rem);
     }
-    .portrait .print {
-      max-inline-size: min(68vw, 23rem);
-    }
-  }
 
-  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-    :global(html:not([data-animations='off'])) .mount:is(:hover, :focus-visible) .print {
-      transform: translateY(-2px);
-    }
-  }
-
-  @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) {
-      :global(html:not([data-animations='off'])) .plate:not(.opening) .print {
-        animation: reveal-print linear both;
-        animation-timeline: view();
-        animation-range: entry 0% entry 50%;
-      }
-    }
-  }
-
-  @keyframes reveal-print {
-    from {
-      clip-path: inset(3% 0 0);
-      translate: 0 0.6rem;
-    }
-    to {
-      clip-path: inset(0);
-      translate: 0 0;
+    .plate:nth-child(even) {
+      grid-template-areas: 'preview title' 'preview description';
+      grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
     }
   }
 </style>

@@ -1,140 +1,197 @@
-import engineeringDegree from '../assets/images/certifications/engineering-degree.avif';
-import degreeConfirmation from '../assets/images/certifications/degree-confirmation.avif';
-import surveying from '../assets/images/certifications/surveying.avif';
-import constructionEngineer from '../assets/images/certifications/construction-engineer.avif';
-import contractingAccounts from '../assets/images/certifications/contracting-accounts.avif';
-import proposalWriting from '../assets/images/certifications/proposal-writing.avif';
-import streetDevelopment from '../assets/images/certifications/street-development.avif';
-import alRimal from '../assets/images/certifications/al-rimal.avif';
-import jabaliaInfrastructure from '../assets/images/certifications/jabalia-infrastructure.avif';
-import supervisoryLeadership from '../assets/images/certifications/supervisory-leadership.avif';
-import municipalSupervision from '../assets/images/certifications/municipal-supervision.avif';
-import unrwaCivilEngineer from '../assets/images/certifications/unrwa-civil-engineer.avif';
-import municipalWorks from '../assets/images/certifications/municipal-works.avif';
+import type { ImageMetadata } from 'astro';
+import adoNet from '../assets/images/certifications/certificate-course-18.webp';
+import databaseProjects from '../assets/images/certifications/certificate-course-17.webp';
+import cSharpObjectOrientedProgramming from '../assets/images/certifications/certificate-course-16.webp';
+import databaseConcepts from '../assets/images/certifications/certificate-course-15.webp';
+import cSharpProgramming from '../assets/images/certifications/certificate-course-14.webp';
+import algorithmsFive from '../assets/images/certifications/certificate-course-13.webp';
+import dataStructures from '../assets/images/certifications/certificate-course-12.webp';
+import cppObjectOrientedApplications from '../assets/images/certifications/certificate-course-11.webp';
+import cppObjectOrientedConcepts from '../assets/images/certifications/certificate-course-10.webp';
+import foundationsTwo from '../assets/images/certifications/certificate-course-09.webp';
+import algorithmsFour from '../assets/images/certifications/certificate-course-08.webp';
+import algorithmsThree from '../assets/images/certifications/certificate-course-07.webp';
+import cppTwo from '../assets/images/certifications/certificate-course-06.webp';
+import algorithmsTwo from '../assets/images/certifications/certificate-course-05.webp';
+import cleanCode from '../assets/images/certifications/certificate-course-04.webp';
+import cppOne from '../assets/images/certifications/certificate-course-03.webp';
+import algorithmsOne from '../assets/images/certifications/certificate-course-02.webp';
+import foundationsOne from '../assets/images/certifications/certificate-course-01.webp';
+import tawjihi from '../assets/images/certifications/certificate-tawjihi.webp';
 
-export const certificationGroups = [
+interface ProjectLink {
+  title: string;
+  href: string;
+}
+
+export interface Certification {
+  id: string;
+  title: string;
+  image: ImageMetadata;
+  description: readonly (string | ProjectLink)[];
+}
+
+export const certifications: readonly Certification[] = [
   {
-    id: 'academic-qualifications',
-    title: 'Academic Qualifications',
-    certificates: [
-      {
-        id: 'engineering-degree',
-        image: engineeringDegree,
-        title: 'Bachelor’s Degree in Construction and Building Engineering',
-        date: '19 April 2004',
-        description:
-          'Awarded to Hani A. Y. Abu Saada by the Arab Academy for Science and Technology and Maritime Transport in February 2004. The certificate confirms a Bachelor Degree in Construction and Building Engineering and is dated 19 April 2004 in Alexandria.',
-      },
-      {
-        id: 'degree-confirmation',
-        image: degreeConfirmation,
-        title: 'Official Bachelor of Engineering Degree Confirmation',
-        date: '19 April 2004',
-        description:
-          'Issued by the Arab Academy for Science and Technology and Maritime Transport in Alexandria on 19 April 2004. This official letter confirms that Hani A. Y. Abu Saada obtained a Bachelor of Engineering degree in Construction and Building Engineering from the College of Engineering and Technology in February 2004, with a GPA of 2.40 and a recorded grade of Good.',
-      },
+    id: 'c-sharp-database-connectivity',
+    title: 'C# & Database Connectivity (ADO.NET)',
+    image: adoNet,
+    description: [
+      'Connecting C# applications to SQL Server was the next step in my development. Using ADO.NET, I implemented CRUD operations and parameterised queries to prevent SQL injection. I worked with DataReader, DataTable, DataView, DataSet and DataAdapter, and built a Contacts Management System using three tier architecture, separating presentation, business logic and data access into distinct layers.',
     ],
   },
   {
-    id: 'professional-training',
-    title: 'Specialist Training',
-    certificates: [
-      {
-        id: 'proposal-writing',
-        image: proposalWriting,
-        title: 'Proposal Writing',
-        date: '8 March – 26 April 2005',
-        description:
-          'Awarded to Eng. Hani A. Abu Sada by the Training Centre of the Association of Engineers in Gaza, in cooperation with the Islamic University of Gaza, for completing an 18 hour English language training course in Proposal Writing. The course was held from 8 March to 26 April 2005 at the Association of Engineers in Gaza.',
-      },
-      {
-        id: 'supervisory-leadership',
-        image: supervisoryLeadership,
-        title: 'Supervisory and Leadership Skills',
-        date: '11–17 February 2007',
-        description:
-          'Awarded to Eng. Hany Abu Saada by the Training Centre of the Association of Engineers, Gaza Governorates, for completing a 15-hour training course in Supervisory and Leadership Skills, held from 11 to 17 February 2007.',
-      },
-      {
-        id: 'contracting-accounts',
-        image: contractingAccounts,
-        title: 'Accounting Fundamentals in Contracting',
-        date: '19 March – 2 April 2005',
-        description:
-          'Awarded to Eng. Hany Abu Saada by the Training Centre of the Association of Engineers, Gaza Governorates, for completing a 15 hour training course in Accounting Fundamentals in Contracting. The course ran from 19 March to 2 April 2005.',
-      },
+    id: 'database-design-projects-and-practice',
+    title: 'Database Design & SQL (Projects and Practice)',
+    image: databaseProjects,
+    description: [
+      'Five database design projects gave me the opportunity to work with different business requirements, including clinics, libraries, sports clubs, car rentals and online stores. I then tackled 54 SQL problems involving complex joins, subqueries, aggregations, calculated columns and conditional logic. The practical work also covered GUIDs, importing datasets, restructuring data and querying hierarchical relationships.',
     ],
   },
   {
-    id: 'professional-experience',
-    title: 'Engineering Experience',
-    certificates: [
+    id: 'object-oriented-programming-with-c-sharp',
+    title: 'Object Oriented Programming with C#',
+    image: cSharpObjectOrientedProgramming,
+    description: [
+      'Having previously studied OOP in C++, this course allowed me to explore how the same principles are implemented in C#. Particular attention went to properties, access modifiers, static constructors and the difference between method overriding and hiding. I also worked with composition, multiple interfaces, sealed and partial classes, and creating reusable .NET class libraries.',
+    ],
+  },
+  {
+    id: 'database-design-sql-level-one',
+    title: 'Database Design & SQL (Level 1, Concepts and Practice)',
+    image: databaseConcepts,
+    description: [
+      'Getting database design right was a key part of this course. I learnt to turn business requirements into entity relationship diagrams and relational schemas, enforce data integrity through constraints and reduce redundancy through normalisation. Using SQL Server, I practised writing queries, joining tables, creating views and indexes, manipulating records and performing database backups and restores.',
+    ],
+  },
+  {
+    id: 'c-sharp-programming-level-one',
+    title: 'C# Programming (Level 1)',
+    image: cSharpProgramming,
+    description: [
+      'After working extensively with C++, the transition to C# felt quite natural. I explored the .NET ecosystem, including the CLR, garbage collection, JIT compilation and managed code. The practical side introduced me to desktop development with Windows Forms, where I worked with graphical interfaces, event handling, input validation, dialogs and interactive controls.',
+    ],
+  },
+  {
+    id: 'algorithms-problem-solving-level-five',
+    title: 'Algorithms & Problem Solving (Level 5)',
+    image: algorithmsFive,
+    description: [
+      'Across eight C++ projects and their subsequent extensions, I put my knowledge of data structures, algorithms and OOP to practical use. The emphasis was on dealing with changing requirements, adding functionality without disrupting existing code and considering the performance implications of different solutions using Big O notation.',
+    ],
+  },
+  {
+    id: 'data-structures-level-one',
+    title: 'Data Structures (Level 1)',
+    image: dataStructures,
+    description: [
+      'Choosing the right data structure became a more deliberate part of my programming. Through Big O notation, I learnt to assess time and space complexity rather than judge performance by execution speed alone. Alongside working with arrays, vectors, stacks, queues and maps, I implemented singly and doubly linked lists from scratch in C++, including insertion, deletion and search operations.',
+    ],
+  },
+  {
+    id: 'object-oriented-programming-with-cpp-applications',
+    title: 'Object Oriented Programming with C++ (Applications)',
+    image: cppObjectOrientedApplications,
+    description: [
+      'Building a complete banking application in C++ was the core of this course. I applied OOP to separate responsibilities across classes, develop reusable utility and validation libraries, and organise the codebase. The implementation included client management, user authentication, access permissions, transaction logging, account transfers and currency exchange. I also covered template functions, template classes and practical use of interfaces.',
+    ],
+  },
+  {
+    id: 'object-oriented-programming-with-cpp-concepts',
+    title: 'Object Oriented Programming with C++ (Concepts)',
+    image: cppObjectOrientedConcepts,
+    description: [
+      'Moving from procedural programming to OOP changed the way I approached software design. I learnt how to model data and behaviour through classes, applying encapsulation, abstraction, inheritance and polymorphism in C++. I also worked with constructors, destructors, virtual functions, abstract classes and dynamic binding, putting these concepts into practice through calculator, string and date library projects.',
+    ],
+  },
+  {
+    id: 'programming-foundations-level-two',
+    title: 'Programming Foundations (Level 2)',
+    image: foundationsTwo,
+    description: [
+      'Understanding how software communicates over networks was the main reason for taking this course. I got to grips with TCP, IP addressing, DNS, routing, ports, sockets and HTTP protocols. Beyond networking, I explored how applications exchange data through APIs using JSON and XML, alongside software security, three tier architecture and business intelligence.',
+    ],
+  },
+  {
+    id: 'algorithms-problem-solving-level-four',
+    title: 'Algorithms & Problem Solving (Level 4)',
+    image: algorithmsFour,
+    description: [
+      'The main focus of this course was tackling more demanding programming problems and expanding existing applications. Across 65 exercises, I worked on handling more complicated logic and improving the way I structured my solutions. I also extended the Bank Management System from the previous course and worked on an ATM System in C++.',
+    ],
+  },
+  {
+    id: 'algorithms-problem-solving-level-three',
+    title: 'Algorithms & Problem Solving (Level 3)',
+    image: algorithmsThree,
+    description: [
+      'At this stage, the focus was on putting my C++ knowledge into practice through 51 increasingly challenging programming problems. I worked on improving my approach to complex logic, refining solutions and applying more advanced programming techniques. The practical work involved developing and extending a ',
       {
-        id: 'construction-engineer',
-        image: constructionEngineer,
-        title: 'Construction Engineering at UNRWA',
-        date: '4 March 2004 – 30 April 2005',
-        description:
-          'Issued by the United Nations Relief and Works Agency for Palestine Refugees in the Near East (UNRWA), Gaza Field Office, confirming that Hani A/Hamid Abu Sida worked as a Construction Engineer in the Technical Department in Jabalia under a Special Service Agreement from 4 March 2004 to 30 April 2005. The certificate bears the stamp of the UNRWA Gaza Job Creation Programme Management Team and references agreement number 44451.',
+        title: 'Bank Management System',
+        href: 'https://github.com/eng-Abdulhamid/CPP-Bank-Management-System?utm_source=chatgpt.com',
       },
+      ', covering client records, banking transactions, input validation and persistent file storage.',
+    ],
+  },
+  {
+    id: 'introduction-to-programming-with-cpp-level-two',
+    title: 'Introduction to Programming with C++ (Level 2)',
+    image: cppTwo,
+    description: [
+      'I wanted to get a better understanding of what happens when a C++ program runs. Using breakpoints, watches and the call stack, I learnt to trace execution and track down bugs. I also explored pointers, references, dynamic memory allocation and the differences between stack and heap memory, alongside working with vectors, recursion, exception handling and file operations.',
+    ],
+  },
+  {
+    id: 'algorithms-problem-solving-level-two',
+    title: 'Algorithms & Problem Solving (Level 2)',
+    image: algorithmsTwo,
+    description: [
+      'With another 50, more challenging programming problems, I began spotting common patterns and finding better ways to approach unfamiliar tasks. Comparing different solutions helped me recognise where my code could be improved. The course finished with two C++ projects, ',
       {
-        id: 'surveying',
-        image: surveying,
-        title: 'Civil Engineering and Surveying Works',
-        date: '4 February – 3 March 2004',
-        description:
-          'Issued by Arabs Surveyors Office, confirming that Eng. Hani Abu Sada worked as a civil engineer on surveying execution work from 4 February to 3 March 2004. The letter is signed by Mohamed Abu Ghaben, Managing Director.',
+        title: 'Rock Paper Scissors',
+        href: 'https://github.com/eng-Abdulhamid/rock-paper-scissors-cpp',
       },
-      {
-        id: 'street-development',
-        image: streetDevelopment,
-        title: 'Road Development in Northern Gaza',
-        date: '1 May 2005 – 23 March 2006',
-        description:
-          'Issued by Technical Engineering Consulting Co., confirming that Eng. Hani A. Hamid Abu Sada worked as a civil engineer from 1 May 2005 to 23 March 2006 on the development of industrial area streets and Khalil Al Wazeer Street in the northern Gaza Strip. The letter is signed by Samir Manneh, Managing Director.',
-      },
-      {
-        id: 'al-rimal',
-        image: alRimal,
-        title: 'Building Construction in Al Rimal',
-        date: '1 April – 1 August 2006',
-        description:
-          'Issued by Technical Engineering Consulting Co., confirming that Eng. Hani A. Hamid Abu Sada worked as a civil engineer on the construction of the Said Samir Al Sheikh Ahmad Building in Al Rimal, Gaza, from 1 April to 1 August 2006. The employment confirmation is signed by Samir Manneh, Managing Director.',
-      },
-      {
-        id: 'jabalia-infrastructure',
-        image: jabaliaInfrastructure,
-        title: 'Jabalia Infrastructure Development',
-        date: '13 August 2006',
-        description:
-          'Issued by Khozendar Sons Company for Trading, Industry and Contracting, confirming that Eng. Hani A. Hamid Abu Sada was working as a civil engineer on Phase I of the infrastructure development project at Jabalia Camp and the surrounding areas from 2 August 2006. The letter was signed by Bahaa El Khozendar on 13 August 2006.',
-      },
-      {
-        id: 'municipal-supervision',
-        image: municipalSupervision,
-        title: 'Municipal Field Research and Infrastructure Supervision',
-        date: '20 February – 19 August 2007',
-        description:
-          'Issued by Beit Lahia Municipality under the Palestinian National Authority Ministry of Local Government, confirming that Eng. Hani Abd El Hamid Abu Sada worked under a special service agreement in cooperation with the UNRWA Job Creation Programme. He supervised field research to develop a municipal information database from 20 February to 1 April 2007. He subsequently supervised construction works on Aslan Street, including sewerage network installation, water works and paving, from 1 April to 19 August 2007. The certificate bears the signature of the Mayor of Beit Lahia Municipality, Mr Iz Al Deen Al Dahnoun.',
-      },
-      {
-        id: 'unrwa-civil-engineer',
-        image: unrwaCivilEngineer,
-        title: 'Civil Engineering under the UNRWA Job Creation Programme',
-        date: '24 February 2008',
-        description:
-          'Issued by the United Nations Relief and Works Agency for Palestine Refugees in the Near East (UNRWA), Gaza Field Office, on 24 February 2008. The certificate confirms that Hani A Hamid Yusef Abu Sada worked as a Civil Engineer in the Job Creation Programme (JCP) in Jabalia under a Special Service Agreement from 20 February to 19 August 2007. The document bears the UNRWA Gaza Job Creation Programme Management Team stamp and is referenced as SSA No. 114639.',
-      },
-      {
-        id: 'municipal-works',
-        image: municipalWorks,
-        title: 'Municipal Works Supervision',
-        date: '1 December 2007 – 1 April 2008',
-        description:
-          'Issued by Beit Lahia Municipality under the Palestinian National Authority Ministry of Local Government, confirming that Eng. Hani Abd El Hamid Abu Sada worked as a supervisor of municipal works under a special service agreement supported by COOPI. His responsibilities included oversight of labour and materials associated with the municipal works from 1 December 2007 to 1 April 2008. The certificate is signed by the Mayor of Beit Lahia, Mr Iz Al-Deen Al-Dahnoun.',
-      },
+      ' and a maths quiz game, bringing together the programming techniques I had practised so far.',
+    ],
+  },
+  {
+    id: 'algorithms-problem-solving-clean-code-solutions',
+    title: 'Algorithms & Problem Solving (Level 1, Clean Code Solutions)',
+    image: cleanCode,
+    description: [
+      'Rather than simply getting the right output, I focused on how well my code was structured. I revisited the previous 50 problems in C++, applying clean code principles and the Divide and Conquer approach. I learnt to give each function a clear responsibility, cut out unnecessary repetition and make my solutions easier to maintain, debug and extend.',
+    ],
+  },
+  {
+    id: 'introduction-to-programming-with-cpp-level-one',
+    title: 'Introduction to Programming with C++ (Level 1)',
+    image: cppOne,
+    description: [
+      'C++ was my first step into writing actual programs. I got familiar with data types, operators, conditions and loops, alongside using functions to keep my code organised and reusable. Working with arrays, structures and enums also helped me understand how to handle data properly and turn the logic behind a problem into working code.',
+    ],
+  },
+  {
+    id: 'algorithms-problem-solving-level-one',
+    title: 'Algorithms & Problem Solving (Level 1)',
+    image: algorithmsOne,
+    description: [
+      'I learnt how to break down problems, work through them logically and map out solutions using flowcharts. Working through 50 problems without writing any code helped me focus on the logic itself rather than programming syntax. I became more comfortable identifying inputs, outputs and decision points before turning a solution into code.',
+    ],
+  },
+  {
+    id: 'programming-foundations-level-one',
+    title: 'Programming Foundations (Level 1)',
+    image: foundationsOne,
+    description: [
+      'Before getting into coding, I wanted to understand what actually goes on inside a computer. I got to grips with binary, hexadecimal and octal, how computers store and process data, and how programming languages work behind the scenes. I also picked up the basics of networking, variables and computational operations before moving on to C++.',
+    ],
+  },
+  {
+    id: 'tawjihi-scientific-stream',
+    title: 'General Secondary Education Certificate (Tawjihi, Scientific Stream)',
+    image: tawjihi,
+    description: [
+      'Throughout my secondary education in Gaza, I worked hard to achieve an overall grade of 93.4% in the Scientific Stream, completing my Palestinian General Secondary Education (Tawjihi) with excellent results. Mathematics was one of my strongest subjects, scoring 189 out of 200, alongside 95% in Information Technology, 91% in Chemistry and 90% in Physics.',
     ],
   },
 ];
-
-export const certifications = certificationGroups.flatMap(({ certificates }) => certificates);

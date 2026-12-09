@@ -1,5 +1,7 @@
 ---
+import logo from '../../assets/images/brand/ongoingbridge-logo.svg?url';
 import { navigation } from '../../data/navigation';
+import { publishedPages, siteName } from '../../data/published-pages';
 import UtilityIcon from './UtilityIcon.astro';
 
 interface Props {
@@ -11,6 +13,17 @@ const { currentRoute, showNavigation } = Astro.props;
 ---
 
 <div class="navbar" data-main-navigation>
+  <a
+    class="brand-home"
+    href={publishedPages.profile.href}
+    aria-label={`${siteName} home`}
+    draggable="false"
+    data-image-shield
+  >
+    <svg viewBox="36 136 1976 410" width="1976" height="410" aria-hidden="true" focusable="false">
+      <use href={`${logo}#ongoingbridge-mark`} />
+    </svg>
+  </a>
   {showNavigation && (
     <>
       <details class="menu-toggle">
@@ -37,12 +50,13 @@ const { currentRoute, showNavigation } = Astro.props;
     type="button"
     class="accessibility-trigger"
     data-accessibility-trigger
+    aria-label="Accessibility tools"
     aria-controls="accessibility-toolbar"
     aria-expanded="false"
     hidden
   >
     <UtilityIcon name="accessibility" />
-    Accessibility tools
+    <span class="accessibility-label">Accessibility tools</span>
   </button>
 </div>
 
@@ -58,7 +72,7 @@ const { currentRoute, showNavigation } = Astro.props;
     --navbar-inset: clamp(var(--space-2), 3vw, var(--space-5));
     --navbar-row-height: calc(var(--header-height) - 1px);
     display: var(--navigation-layout, flex);
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) auto auto;
     grid-template-rows: minmax(var(--navbar-row-height), auto);
     align-items: center;
     justify-content: flex-end;
@@ -76,10 +90,29 @@ const { currentRoute, showNavigation } = Astro.props;
     max-inline-size: none;
   }
 
+  .brand-home {
+    --logo-primary: var(--ink);
+    --logo-accent: var(--accent);
+    grid-area: 1 / 1;
+    justify-self: start;
+    justify-content: flex-start;
+    min-inline-size: 0;
+    margin-inline-end: auto;
+    padding-inline: var(--space-1);
+  }
+
+  .brand-home svg {
+    display: block;
+    inline-size: clamp(6.75rem, 11vw, 9.5rem);
+    max-inline-size: 100%;
+    block-size: auto;
+    pointer-events: none;
+    transform-origin: left center;
+  }
+
   .menu-toggle {
     display: var(--navigation-menu, none);
-    grid-area: 1 / 1;
-    margin-inline-end: auto;
+    grid-area: 1 / 2;
   }
 
   .nav-expansion {
@@ -148,7 +181,8 @@ const { currentRoute, showNavigation } = Astro.props;
   }
 
   .accessibility-trigger {
-    grid-area: 1 / 2;
+    grid-area: 1 / 3;
+    min-inline-size: var(--target);
   }
 
   a:focus-visible,
@@ -184,6 +218,28 @@ const { currentRoute, showNavigation } = Astro.props;
     color: var(--link-hover);
   }
 
+  @media (prefers-reduced-motion: no-preference) {
+    .brand-home svg {
+      transition: transform 160ms var(--ease-out);
+    }
+
+    .brand-home:focus-visible svg {
+      transform: translateY(-1px) scale(1.025);
+    }
+
+    @media (hover: hover) {
+      .brand-home:hover svg {
+        transform: translateY(-1px) scale(1.025);
+      }
+    }
+  }
+
+  @media (max-width: 32em) {
+    .accessibility-label {
+      display: none;
+    }
+  }
+
   @media (max-width: 68em) {
     .navbar {
       --navigation-layout: grid;
@@ -215,6 +271,12 @@ const { currentRoute, showNavigation } = Astro.props;
   }
 
   @media (forced-colors: active) {
+    .brand-home {
+      --logo-primary: LinkText;
+      --logo-accent: LinkText;
+      forced-color-adjust: none;
+    }
+
     .nav-underline {
       background: LinkText;
     }

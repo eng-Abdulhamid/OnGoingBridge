@@ -10,6 +10,7 @@ const worker = await readFile(new URL('./service-worker.js', import.meta.url), '
 const assetDirectory = /^(?:_astro|fonts|icons)\//;
 const assetExtension = /\.(?:avif|css|gif|ico|jpe?g|js|mjs|otf|png|svg|ttf|webp|woff2?)$/i;
 const pdfRuntime = /^_astro\/(?:pdf|pdf_viewer|pdf\.worker\.min)\.[\w-]+\.(?:css|js|mjs)$/;
+const certificatePreview = /^_astro\/certificate-/;
 const maximumBytes = 24 * 1024 * 1024;
 const redirects = await readPageRedirects();
 const homePath = redirects.get('/') ?? '/';
@@ -18,7 +19,7 @@ const files = (await readdir(output, { recursive: true, withFileTypes: true }))
   .filter((entry) => entry.isFile())
   .map((entry) => pathToFileURL(join(entry.parentPath, entry.name)).href.slice(output.href.length))
   .filter((file) => file !== 'index.html' || !redirects.has('/'))
-  .filter((file) => !pdfRuntime.test(file))
+  .filter((file) => !pdfRuntime.test(file) && !certificatePreview.test(file))
   .filter((file) => /(?:^|\/)index\.html$/.test(file) || file === '404.html' ||
     (assetDirectory.test(file) && assetExtension.test(file)))
   .sort();

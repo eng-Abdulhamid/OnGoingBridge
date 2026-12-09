@@ -1,5 +1,6 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
+import { readFile } from 'node:fs/promises';
 import { readPageRedirects } from './scripts/page-redirects.mjs';
 import { publishedPages, siteOrigin } from './src/data/published-pages.ts';
 
@@ -17,6 +18,7 @@ export default defineConfig({
   redirects: homeRedirect ? { '/': { status: 301, destination: homeRedirect } } : undefined,
 
   vite: {
+    plugins: [retireDevelopmentWorker()],
     optimizeDeps: {
       include: ['three'],
     },
@@ -29,3 +31,18 @@ export default defineConfig({
     }),
   ],
 });
+
+function retireDevelopmentWorker() {
+  return {
+    name: 'retire-development-worker',
+    async configureServer(server) {
+      const worker = await readFile(new URL('./scripts/dev-service-worker.js', import.meta.url), 'utf8');
+      server.middlewares.use((request, response, next) => {
+        if (request.url?.split('?', 1)[0] !== '/service-worker.js') return next();
+        response.setHeader('Content-Type', 'text/javascript; charset=utf-8');
+        response.setHeader('Cache-Control', 'no-store');
+        response.end(worker);
+      });
+    },
+  };
+}

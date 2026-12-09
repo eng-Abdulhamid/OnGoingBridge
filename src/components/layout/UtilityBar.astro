@@ -207,9 +207,9 @@ import UtilityIcon from './UtilityIcon.astro';
     inset-block-start: var(--chrome-height);
     inset-inline-start: max(
       var(--space-2),
-      calc((100vw - var(--content-width)) / 2 + var(--space-5))
+      calc((100% - var(--content-width)) / 2 + var(--space-5))
     );
-    inline-size: min(21rem, calc(100vw - 2 * var(--space-2)));
+    inline-size: min(21rem, calc(100% - 2 * var(--space-2)));
     max-block-size: max(6rem, calc(100dvh - var(--chrome-height) - var(--space-2)));
     overflow: auto;
     overscroll-behavior: contain;

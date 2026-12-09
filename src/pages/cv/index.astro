@@ -4,11 +4,11 @@ import headingFont from '../../assets/fonts/sora-latin.woff2?url';
 import portrait from '../../assets/images/cv/hani-abu-saada.jpg';
 import CvDocument from '../../components/sections/CvDocument.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { cvPage } from '../../data/cv';
+import { cvPage, cvName } from '../../data/cv';
 import { publishedPages, siteName } from '../../data/published-pages';
 
 const { profile } = publishedPages;
-const { name } = profile.person;
+const name = cvName;
 const title = `${name} | ${cvPage.label} | ${siteName}`;
 const description = `Read or download ${name}’s CV, covering his work in translation, marketing and business development.`;
 const canonical = new URL(cvPage.href, Astro.site);

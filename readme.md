@@ -4,7 +4,7 @@ Static Astro website for ongoingbridge.com.
 
 ## Shared foundation
 
-The six indexable pages use `src/layouts/BaseLayout.astro`. `src/data/published-pages.ts` supplies the navigation labels, canonical paths, page metadata, sitemap allowlist and editorial `contentUpdatedOn` dates. Update a page date when its main content, links or structured data change substantially. Astro generates `/sitemap-index.xml`, which is advertised by `robots.txt`. Cloudflare redirects the legacy `/sitemap.xml` URL to the sitemap index. The build checks that the sitemap entries and dates match the generated canonical HTML.
+The five indexable pages use `src/layouts/BaseLayout.astro`. `src/data/published-pages.ts` supplies the navigation labels, canonical paths, page metadata, sitemap allowlist and editorial `contentUpdatedOn` dates. Update a page date when its main content, links or structured data change substantially. Astro generates `/sitemap-index.xml`, which is advertised by `robots.txt`. Cloudflare redirects the legacy `/sitemap.xml` URL to the sitemap index. The build checks that the sitemap entries and dates match the generated canonical HTML.
 
 | Directory | Purpose |
 | --- | --- |
@@ -19,9 +19,9 @@ The six indexable pages use `src/layouts/BaseLayout.astro`. `src/data/published-
 
 The Accessibility tools button opens a toolbar above the navigation. Preferences apply across pages in the current tab while the toolbar is open. Reset Toolbar restores the defaults, and closing the toolbar clears all preferences. Animations and 3D graphics follow the system reduced-motion preference by default.
 
-## What Hani Does
+## Steps
 
-Edit the four steps in `src/data/work-steps.ts`. The Earth texture and static poster are derived from NASA Earth Observatory’s Blue Marble Next Generation with Topography and Bathymetry, August 2004. The globe combines the terrain with cloud and night-light maps adapted from [Solar System Scope](https://www.solarsystemscope.com/textures/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The two maps are packed into resolution-specific WebP textures, and the static poster shows the opening view. The diagram draws illustrative routes from Hani to the land coordinates in `src/data/earth-destinations.ts` and updates the routes when visitors rotate the globe. [NASA Earth Observatory](https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-topography-bathymetry/) · [Natural Earth land polygons](https://www.naturalearthdata.com/downloads/50m-physical-vectors/50m-land/)
+Edit the four steps in `src/data/work-steps.ts`. The Earth texture and static poster are derived from NASA Earth Observatory’s Blue Marble Next Generation with Topography and Bathymetry, August 2004. The globe combines the terrain with cloud and night-light maps adapted from [Solar System Scope](https://www.solarsystemscope.com/textures/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The two maps are packed into resolution-specific WebP textures, and the static poster shows the opening view. The diagram draws illustrative routes from Hamid to the land coordinates in `src/data/earth-destinations.ts` and updates the routes when visitors rotate the globe. [NASA Earth Observatory](https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-topography-bathymetry/) · [Natural Earth land polygons](https://www.naturalearthdata.com/downloads/50m-physical-vectors/50m-land/)
 
 ## Local development
 
@@ -29,6 +29,8 @@ Edit the four steps in `src/data/work-steps.ts`. The Earth texture and static po
 npm install
 npm run dev
 ```
+
+When development and a production preview share an origin, Astro retires a previously registered site worker on its next update. Existing tabs pick up the development server on their next navigation.
 
 Create a production build with:
 
@@ -61,20 +63,18 @@ The workflow runs after successful Cloudflare checks for `main`, with an hourly 
 
 ## Offline access and release updates
 
-Run `npm run build` to produce the deployable site. The postbuild step formats the HTML and generates a standalone `dist/service-worker.js` from the final files. Its stable URL allows browsers to discover updates. The manifest includes the six public routes, the 404 document, bundled scripts and styles, responsive images, public certificate scans, globe textures, fonts and icons. The build caps each snapshot at 24 MiB. After the first page loads, the worker downloads up to four resources at a time and verifies their SHA-256 digests. Offline access starts once that installation completes. Updates reuse resources with matching digests.
+Run `npm run build` to produce the deployable site. The postbuild step formats the HTML and generates a standalone `dist/service-worker.js` from the final files. Its stable URL allows browsers to discover updates. The manifest includes the generated pages, bundled scripts and styles, responsive images, globe textures, fonts and icons. Certificate previews load on demand online. The build caps each snapshot at 24 MiB. After the first page loads, the worker downloads up to four resources at a time and verifies their SHA-256 digests. Offline access starts once that installation completes. Updates reuse resources with matching digests.
 
-The worker serves known public URLs from the last complete release and checks for updates in the background on visits, reconnects and while the site is visible. The browser also runs its normal Service Worker update checks. A replacement activates only after its entire snapshot is verified. Open documents stay in place. The next full navigation uses the newly activated release. The worker retains the previous snapshot and any older snapshots still needed by open tabs, then removes superseded caches on later activations. Failed installations leave the active snapshot available. If storage is evicted, the worker can rebuild it when the site reconnects. A small HTML fallback links back to the cached home page when a navigation cannot be retrieved.
+The worker requests current HTML from the network on each navigation and prefetch. If the connection fails, a known page can load from the last verified snapshot. An unknown offline URL displays a fallback that links to the cached home page. The worker checks its offline snapshot for updates on visits, reconnects and while the site is visible. Open documents keep working while a replacement snapshot downloads. A replacement activates after verification, and older snapshots that open tabs still need are retained until a later cleanup.
 
-Cloudflare Pages reads `public/_headers` from the build output. HTML, the Service Worker and unversioned files revalidate. Fingerprinted `/_astro/` files use a one-year immutable policy and retain their original Astro output bytes. Keep custom CDN rules consistent with these headers and avoid transforms that modify the release bytes. The build remains a static Pages deployment.
+Cloudflare Pages reads `public/_headers` from the build output. HTML and unversioned files revalidate. Browsers fetch the service worker script without storing it in the HTTP cache. Fingerprinted `/_astro/` files use a one-year immutable policy and retain their original Astro output bytes. Keep custom CDN rules consistent with these headers and avoid transforms that modify the release bytes. The build remains a static Pages deployment.
 
 The cache contains build-listed public files only. Requests with authorisation or range headers, cross-origin requests and non-GET requests bypass the worker. Query URLs and unknown content are fetched from the network and never written to Cache Storage. Private or `no-store` responses are excluded, and precache fetches omit credentials. The offline layer uses no cookies or third-party storage. Review the manifest if adding pages or assets that are public on the server but unsuitable for offline distribution.
 
 ### Verification
 
-Use `npx wrangler pages dev dist` to check Pages routing and headers on localhost. In a fresh browser profile, wait for the worker to control the page, cut network access, and open the other pages and a certificate preview. An unknown URL should display the fallback. To test the release lifecycle, serve two independently built outputs at the same origin. Keep two tabs open, switch the served output, and reconnect. Check that the next navigation shows the new release, that the old tabs are left in place, and that blocking one resource in the new build leaves the previous snapshot usable offline.
+Use `npx wrangler pages dev dist` to check Pages routing and headers on localhost. In a fresh browser profile, wait for the worker to control the page, cut network access, and navigate to a known page. An unknown URL should display the fallback. To test the release lifecycle, serve two independently built outputs at the same origin. Keep two tabs open and switch the served output. Check that an online navigation shows the new HTML immediately, that existing tabs stay in place, and that an interrupted snapshot update leaves the previous snapshot usable offline.
 
 Browser storage is best effort. Private browsing, insufficient quota or storage eviction can limit offline access. Background checks depend on the browser running the site. A suspended or closed browser checks when the site next opens.
-
-Earlier local checks covered offline navigation, certificate previews and the fallback across desktop Chrome, Edge, Firefox and WebKit, plus mobile Chrome and WebKit profiles. A local release-switching test covered slow installation, repeat visits, multiple open tabs, cleanup, simulated eviction and rejection of HTTP errors, incorrect release bytes and private responses.
 
 Verify CDN behaviour on the deployed host. WebKit emulation covers the browser engine and mobile viewport. Check installed Safari and physical mobile devices separately.

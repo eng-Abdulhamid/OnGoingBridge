@@ -1,7 +1,12 @@
 ---
 import { getImage } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
-import { publishedPages, siteLanguage, siteName, type PublishedPage } from '../../data/published-pages';
+import {
+  publishedPages,
+  siteLanguage,
+  siteName,
+  type PublishedPage,
+} from '../../data/published-pages';
 import { buildPageSchema, type PageSection } from '../../data/page-schema';
 
 interface Props {
@@ -9,9 +14,10 @@ interface Props {
   image: ImageMetadata;
   imageAlt: string;
   sections?: readonly PageSection[];
+  robots?: string;
 }
 
-const { page, image, imageAlt, sections } = Astro.props;
+const { page, image, imageAlt, sections, robots = 'max-image-preview:large' } = Astro.props;
 const site = Astro.site!;
 const canonical = new URL(page.href, site);
 const preview = await getImage({
@@ -29,7 +35,7 @@ const schema = buildPageSchema(site, canonical, page, imageUrl, sections);
 <title>{page.title}</title>
 <meta name="description" content={page.description} />
 <link rel="canonical" href={canonical} />
-<meta name="robots" content="max-image-preview:large" />
+<meta name="robots" content={robots} />
 <meta property="og:type" content={isProfile ? 'profile' : 'website'} />
 {isProfile && (
   <>
@@ -52,4 +58,8 @@ const schema = buildPageSchema(site, canonical, page, imageUrl, sections);
 <meta name="twitter:description" content={page.description} />
 <meta name="twitter:image" content={imageUrl.href} />
 <meta name="twitter:image:alt" content={imageAlt} />
-<script is:inline type="application/ld+json" set:html={JSON.stringify(schema).replace(/</g, '\\u003c')} />
+<script
+  is:inline
+  type="application/ld+json"
+  set:html={JSON.stringify(schema).replace(/</g, '\\u003c')}
+/>
