@@ -20,7 +20,7 @@ import { publishedPages } from '../../data/published-pages';
             <p>{paragraph}</p>
           ))}
         </div>
-        <div class="chapter-art">
+        <figure class="chapter-art">
           <ImageViewerTrigger
             class="chapter-image"
             image={step.image}
@@ -38,7 +38,24 @@ import { publishedPages } from '../../data/published-pages';
               fetchpriority={index ? undefined : 'high'}
             />
           </ImageViewerTrigger>
-        </div>
+          {step.paymentSplit && (
+            <figcaption class="payment-split">
+              <span
+                class="payment-split-line"
+                style={{
+                  gridTemplateColumns: `${step.paymentSplit.hamid}fr ${step.paymentSplit.freelancer}fr`,
+                }}
+                aria-hidden="true"
+              ></span>
+              <span>
+                Hamid <strong>{step.paymentSplit.hamid}%</strong>
+              </span>
+              <span>
+                Freelancer <strong>{step.paymentSplit.freelancer}%</strong>
+              </span>
+            </figcaption>
+          )}
+        </figure>
       </article>
     ))}
   </div>
@@ -104,12 +121,43 @@ import { publishedPages } from '../../data/published-pages';
   }
   .chapter-art {
     position: relative;
-    overflow: hidden;
+    margin: 0;
     background: var(--glass);
+  }
+  .payment-split {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-1);
+    padding: var(--space-2);
+    color: var(--ink);
+    font-size: var(--type-small);
+    overflow-wrap: anywhere;
+  }
+  .payment-split strong {
+    font-variant-numeric: tabular-nums;
+  }
+  .payment-split-line {
+    display: grid;
+    flex-basis: 100%;
+    block-size: 4px;
+    gap: 2px;
+    margin-block-end: var(--space-1);
+  }
+  .payment-split-line::before,
+  .payment-split-line::after {
+    content: '';
+    background: var(--ink);
+  }
+  .payment-split-line::before {
+    align-self: center;
+    block-size: 2px;
+    background: var(--accent);
   }
   .chapter-image {
     display: block;
     inline-size: 100%;
+    overflow: hidden;
   }
   .chapter-image:enabled {
     cursor: zoom-in;
@@ -155,12 +203,26 @@ import { publishedPages } from '../../data/published-pages';
         animation-timeline: view();
         animation-range: entry 0% cover 42%;
       }
+      :global(html[data-animations='on']) .payment-split-line {
+        transform-origin: left center;
+        animation: reveal-payment-split var(--ease-out) both;
+        animation-timeline: view();
+        animation-range: entry 0% cover 16%;
+      }
       @keyframes settle-image {
         from {
           transform: scale(1.05);
         }
         to {
           transform: scale(1);
+        }
+      }
+      @keyframes reveal-payment-split {
+        from {
+          transform: scaleX(0);
+        }
+        to {
+          transform: scaleX(1);
         }
       }
     }

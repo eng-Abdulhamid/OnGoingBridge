@@ -38,6 +38,7 @@ export const workSteps = [
     title: 'Direct Payment and Independence',
     image: stepFour,
     alt: 'An illustration of a calculator and a roll of banknotes',
+    paymentSplit: { hamid: 30, freelancer: 70 },
     paragraphs: [
       'You complete the translation work and receive payment directly from the company.',
       'I help you build a wider client base and develop the skills to run your own translation business.',

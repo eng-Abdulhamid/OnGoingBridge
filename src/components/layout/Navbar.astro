@@ -55,13 +55,21 @@ const { currentRoute, showNavigation } = Astro.props;
 
 <style>
   .navbar {
-    display: flex;
+    --navbar-inset: clamp(var(--space-2), 3vw, var(--space-5));
+    --navbar-row-height: calc(var(--header-height) - 1px);
+    display: var(--navigation-layout, flex);
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: minmax(var(--navbar-row-height), auto);
     align-items: center;
     justify-content: flex-end;
-    min-block-size: calc(var(--header-height) - 1px);
+    min-block-size: var(--navbar-row-height);
     max-inline-size: var(--content-width);
-    padding-inline: clamp(var(--space-2), 3vw, var(--space-5));
+    padding-inline: var(--navbar-inset);
     margin-inline: auto;
+  }
+
+  :global([data-accessibility-open]) .navbar {
+    --navigation-toolbar-height: var(--utility-height);
   }
 
   :global([data-large-navigation]) .navbar {
@@ -70,15 +78,14 @@ const { currentRoute, showNavigation } = Astro.props;
 
   .menu-toggle {
     display: var(--navigation-menu, none);
+    grid-area: 1 / 1;
     margin-inline-end: auto;
   }
 
   .nav-expansion {
-    position: var(--navigation-placement, static);
-    z-index: 1;
-    inset: 100% 0 auto;
     display: var(--navigation-links, block);
-    margin-inline: auto 0;
+    grid-area: 2 / 1 / auto / -1;
+    margin-inline: var(--navigation-margin, auto 0);
     background: var(--paper);
   }
 
@@ -89,7 +96,10 @@ const { currentRoute, showNavigation } = Astro.props;
   .page-links {
     display: var(--navigation-row, flex);
     align-items: center;
-    max-block-size: max(var(--target), calc(100dvh - var(--chrome-height, var(--header-height))));
+    max-block-size: max(
+      var(--target),
+      calc(100dvh - var(--header-height) - var(--navigation-toolbar-height, 0px))
+    );
     overflow-y: var(--navigation-overflow, visible);
   }
 
@@ -137,6 +147,10 @@ const { currentRoute, showNavigation } = Astro.props;
     font-size: clamp(0.875rem, var(--type-small), 1rem);
   }
 
+  .accessibility-trigger {
+    grid-area: 1 / 2;
+  }
+
   a:focus-visible,
   summary:focus-visible,
   .accessibility-trigger:focus-visible {
@@ -172,9 +186,10 @@ const { currentRoute, showNavigation } = Astro.props;
 
   @media (max-width: 68em) {
     .navbar {
+      --navigation-layout: grid;
       --navigation-menu: block;
       --navigation-links: none;
-      --navigation-placement: absolute;
+      --navigation-margin: calc(-1 * var(--navbar-inset));
       --navigation-row: block;
       --navigation-overflow: auto;
       --navigation-alignment: flex-start;
@@ -186,9 +201,10 @@ const { currentRoute, showNavigation } = Astro.props;
 
   @media (68em < width <= 95em) {
     :global([data-large-navigation]) .navbar {
+      --navigation-layout: grid;
       --navigation-menu: block;
       --navigation-links: none;
-      --navigation-placement: absolute;
+      --navigation-margin: calc(-1 * var(--navbar-inset));
       --navigation-row: block;
       --navigation-overflow: auto;
       --navigation-alignment: flex-start;
