@@ -86,15 +86,8 @@ const shareImage = new URL(portrait.src, Astro.site);
     color: var(--ink);
   }
 
-  .cv-heading h1 {
-    font-size: calc(clamp(1.6rem, 3.75vw, 2.75rem) * var(--font-scale));
-    line-height: 1.08;
-    letter-spacing: -0.035em;
-    text-wrap: balance;
-  }
-
   .cv-heading p {
     margin: var(--space-1) 0 0;
-    font-size: var(--type-body);
+    color: var(--muted-ink);
   }
 </style>

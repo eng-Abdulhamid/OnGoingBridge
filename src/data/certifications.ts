@@ -37,7 +37,7 @@ export const certifications: readonly Certification[] = [
     title: 'C# & Database Connectivity (ADO.NET)',
     image: adoNet,
     description: [
-      'Connecting C# applications to SQL Server was the next step in my development. Using ADO.NET, I implemented CRUD operations and parameterised queries to prevent SQL injection. I worked with DataReader, DataTable, DataView, DataSet and DataAdapter, and built a Contacts Management System using three tier architecture, separating presentation, business logic and data access into distinct layers.',
+      'Connecting C# applications to SQL Server was the next step in my development. Using ADO.NET, I implemented CRUD operations and parameterised queries to prevent SQL injection. I worked with DataReader, DataTable, DataView, DataSet and DataAdapter, and built a Contacts Management System using three-tier architecture, separating presentation, business logic and data access into distinct layers.',
     ],
   },
   {
@@ -45,7 +45,7 @@ export const certifications: readonly Certification[] = [
     title: 'Database Design & SQL (Projects and Practice)',
     image: databaseProjects,
     description: [
-      'Five database design projects gave me the opportunity to work with different business requirements, including clinics, libraries, sports clubs, car rentals and online stores. I then tackled 54 SQL problems involving complex joins, subqueries, aggregations, calculated columns and conditional logic. The practical work also covered GUIDs, importing datasets, restructuring data and querying hierarchical relationships.',
+      'Five database design projects gave me the opportunity to work with different business requirements, including clinics, libraries, sports clubs, car hire services and online shops. I then tackled 54 SQL problems involving complex joins, subqueries, aggregations, calculated columns and conditional logic. The practical work also covered GUIDs, importing datasets, restructuring data and querying hierarchical relationships.',
     ],
   },
   {
@@ -61,7 +61,7 @@ export const certifications: readonly Certification[] = [
     title: 'Database Design & SQL (Level 1, Concepts and Practice)',
     image: databaseConcepts,
     description: [
-      'Getting database design right was a key part of this course. I learnt to turn business requirements into entity relationship diagrams and relational schemas, enforce data integrity through constraints and reduce redundancy through normalisation. Using SQL Server, I practised writing queries, joining tables, creating views and indexes, manipulating records and performing database backups and restores.',
+      'Getting database design right was a key part of this course. I learnt to turn business requirements into entity-relationship diagrams and relational schemas, enforce data integrity through constraints and reduce redundancy through normalisation. Using SQL Server, I practised writing queries, joining tables, creating views and indexes, manipulating records and performing database backups and restores.',
     ],
   },
   {
@@ -69,7 +69,7 @@ export const certifications: readonly Certification[] = [
     title: 'C# Programming (Level 1)',
     image: cSharpProgramming,
     description: [
-      'After working extensively with C++, the transition to C# felt quite natural. I explored the .NET ecosystem, including the CLR, garbage collection, JIT compilation and managed code. The practical side introduced me to desktop development with Windows Forms, where I worked with graphical interfaces, event handling, input validation, dialogs and interactive controls.',
+      'After working extensively with C++, the transition to C# felt quite natural. I explored the .NET ecosystem, including the CLR, garbage collection, JIT compilation and managed code. The practical side introduced me to desktop development with Windows Forms, where I worked with graphical interfaces, event handling, input validation, dialogue boxes and interactive controls.',
     ],
   },
   {
@@ -109,7 +109,7 @@ export const certifications: readonly Certification[] = [
     title: 'Programming Foundations (Level 2)',
     image: foundationsTwo,
     description: [
-      'Understanding how software communicates over networks was the main reason for taking this course. I got to grips with TCP, IP addressing, DNS, routing, ports, sockets and HTTP protocols. Beyond networking, I explored how applications exchange data through APIs using JSON and XML, alongside software security, three tier architecture and business intelligence.',
+      'Understanding how software communicates over networks was the main reason for taking this course. I got to grips with TCP, IP addressing, DNS, routing, ports, sockets and HTTP protocols. Beyond networking, I explored how applications exchange data through APIs using JSON and XML, alongside software security, three-tier architecture and business intelligence.',
     ],
   },
   {
@@ -146,7 +146,7 @@ export const certifications: readonly Certification[] = [
     title: 'Algorithms & Problem Solving (Level 2)',
     image: algorithmsTwo,
     description: [
-      'With another 50, more challenging programming problems, I began spotting common patterns and finding better ways to approach unfamiliar tasks. Comparing different solutions helped me recognise where my code could be improved. The course finished with two C++ projects, ',
+      'With another 50 more challenging programming problems, I began spotting common patterns and finding better ways to approach unfamiliar tasks. Comparing different solutions helped me recognise where my code could be improved. The course finished with two C++ projects, ',
       {
         title: 'Rock Paper Scissors',
         href: 'https://github.com/eng-Abdulhamid/rock-paper-scissors-cpp',

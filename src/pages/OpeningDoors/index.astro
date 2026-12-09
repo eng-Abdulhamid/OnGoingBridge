@@ -58,28 +58,28 @@ const diagramSrcset = `${responsiveDiagram.srcSet.attribute}, ${journeyDiagram.s
       <h2>The Freelance Translator’s Journey</h2>
       <ol class="journey-steps">
         <li>
-          <strong>Build Your Translator Profile.</strong> Present your qualifications, skills and
+          <strong>Build your translator profile.</strong> Present your qualifications, skills and
           specialisations.
         </li>
         <li>
-          <strong>Approach Companies.</strong> Research reputable translation companies and
+          <strong>Approach companies.</strong> Research reputable translation companies and
           introduce your services.
         </li>
         <li>
-          <strong>Secure a Project.</strong> Evaluate the opportunity and agree on the scope, rate
+          <strong>Secure a project.</strong> Evaluate the opportunity and agree on the scope, rate
           and deadline.
         </li>
         <li>
-          <strong>Complete the Work.</strong> Deliver translations within the agreed deadlines.
+          <strong>Complete the work.</strong> Deliver translations within the agreed deadlines.
         </li>
         <li>
-          <strong>Submit an Invoice.</strong> Prepare and send an invoice based on the agreed terms.
+          <strong>Submit an invoice.</strong> Prepare and send an invoice based on the agreed terms.
         </li>
         <li>
-          <strong>Receive Payment.</strong> Follow up on outstanding invoices and collect payment.
+          <strong>Receive payment.</strong> Follow up on outstanding invoices and collect payment.
         </li>
         <li>
-          <strong>Grow Your Career.</strong> Develop lasting client relationships and pursue new
+          <strong>Grow your career.</strong> Develop lasting client relationships and pursue new
           opportunities.
         </li>
       </ol>
@@ -189,14 +189,12 @@ const diagramSrcset = `${responsiveDiagram.srcSet.attribute}, ${journeyDiagram.s
   }
 
   .opening-intro {
-    container-type: inline-size;
     gap: clamp(var(--space-4), 2vw, var(--space-5));
   }
 
   .opening-copy {
-    max-inline-size: 64ch;
-    font-size: var(--type-h4);
-    line-height: 1.65;
+    max-inline-size: var(--prose-width);
+    font-size: var(--type-prose);
   }
 
   h1,
@@ -207,26 +205,22 @@ const diagramSrcset = `${responsiveDiagram.srcSet.attribute}, ${journeyDiagram.s
   }
 
   .opening-intro h1 {
-    --opening-title-size: clamp(1.25rem, 0.9375rem + 2.4cqi, 2rem);
-    font-size: calc(var(--opening-title-size) * var(--font-scale));
-    line-height: 1.16;
-    letter-spacing: -0.04em;
-    text-align: center;
+    max-inline-size: 26ch;
   }
 
   .opening-intro .opening-copy {
-    justify-self: center;
+    gap: var(--space-3);
   }
 
   .academic-jump {
-    justify-self: center;
+    justify-self: start;
     color: var(--primary);
     font-weight: 600;
     text-underline-offset: 0.18em;
   }
 
   h2 {
-    font-size: var(--type-h3);
+    font-size: var(--type-h2);
     font-weight: 600;
   }
 
@@ -260,11 +254,12 @@ const diagramSrcset = `${responsiveDiagram.srcSet.attribute}, ${journeyDiagram.s
   }
 
   .journey-steps {
-    max-inline-size: 64ch;
-    margin: 0 auto;
+    max-inline-size: var(--prose-width);
+    margin: 0;
     padding-inline-start: var(--space-5);
     color: var(--ink);
-    line-height: 1.6;
+    font-size: var(--type-prose);
+    line-height: var(--prose-leading);
   }
 
   .journey-steps li + li {
@@ -274,7 +269,7 @@ const diagramSrcset = `${responsiveDiagram.srcSet.attribute}, ${journeyDiagram.s
   .career-guidance {
     grid-template-columns:
       [frame-start] minmax(0, 1fr)
-      [copy-start] min(64ch, var(--opening-width))
+      [copy-start] min(var(--prose-width), var(--opening-width))
       [copy-end] minmax(0, 1fr) [frame-end];
     column-gap: 0;
     max-inline-size: none;
@@ -304,7 +299,6 @@ const diagramSrcset = `${responsiveDiagram.srcSet.attribute}, ${journeyDiagram.s
 
   .academic-section h2 {
     color: inherit;
-    font-size: var(--type-h2);
   }
 
   .academic-link {
@@ -322,18 +316,6 @@ const diagramSrcset = `${responsiveDiagram.srcSet.attribute}, ${journeyDiagram.s
   @media (max-width: 40em) {
     .opening-doors {
       --opening-inset: var(--space-3);
-    }
-  }
-
-  @media (min-width: 58em) {
-    .opening-intro h1 {
-      --opening-title-size: clamp(1.75rem, 3.9cqi, 2.5rem);
-    }
-
-    .opening-intro .opening-copy {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      column-gap: clamp(var(--space-5), 5vw, 4rem);
-      max-inline-size: none;
     }
   }
 </style>

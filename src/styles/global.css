@@ -55,11 +55,11 @@ h4,
 h5,
 h6 {
   font-family: var(--font-heading);
-  line-height: 1.2;
+  line-height: var(--heading-leading);
+  font-weight: 600;
 }
 h1 {
   font-size: var(--type-h1);
-  font-weight: 550;
   margin: 0;
 }
 h2 {
@@ -108,6 +108,25 @@ video {
 .page-content {
   flex: 1;
   padding: var(--page-inset);
+}
+
+.page-content :where(h1, h2, h3, h4) {
+  letter-spacing: -0.025em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.page-content :where(p, blockquote) {
+  max-inline-size: var(--prose-width);
+  margin-block: 0;
+  font-size: var(--type-prose);
+  line-height: var(--prose-leading);
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+
+.page-content :where(h1 + p, h2 + p, h3 + p, p + p) {
+  margin-block-start: var(--space-3);
 }
 
 :root[data-reading-line-height] #main-content :is(p, li, address, blockquote, dd) {

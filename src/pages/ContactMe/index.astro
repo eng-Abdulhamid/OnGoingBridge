@@ -29,7 +29,7 @@ const contactSrcset = `${responsiveContactImage.srcSet.attribute}, ${contactImag
   </Fragment>
 
   <article class="contact-page">
-    <header class="contact-hero">
+    <header class="contact-hero" data-contact-hero>
       <img
         class="hero-image"
         src={contactImage.src}
@@ -45,15 +45,22 @@ const contactSrcset = `${responsiveContactImage.srcSet.attribute}, ${contactImag
         <h1>{page.heading}</h1>
         <div class="contact-topics">
           <section aria-labelledby="professional-collaboration-title">
-            <h2 id="professional-collaboration-title">Translation Partnerships</h2>
+            <h2 id="professional-collaboration-title">Freelance Partnerships</h2>
             <p>
-              You focus on translating. I help with marketing, finding clients and developing your
-              business.
+              You master your craft. I build an ongoing bridge between your expertise and the
+              clients who need it.
             </p>
           </section>
-          <section id="academic-enquiries" aria-labelledby="academic-enquiries-title" tabindex="-1">
-            <h2 id="academic-enquiries-title">Academic Enquiries</h2>
-            <p>University collaboration, guest lectures, workshops and industry training.</p>
+          <section
+            id="academic-enquiries"
+            aria-labelledby="business-technology-title"
+            tabindex="-1"
+          >
+            <h2 id="business-technology-title">Business &amp; Technology</h2>
+            <p>
+              From building connections to building solutions, I welcome collaborations that turn
+              ideas into impact.
+            </p>
           </section>
         </div>
       </div>
@@ -61,7 +68,7 @@ const contactSrcset = `${responsiveContactImage.srcSet.attribute}, ${contactImag
 
     <div class="contact-content contact-directory">
       <section aria-labelledby="direct-contact-title">
-        <h2 id="direct-contact-title">Direct Contact</h2>
+        <h2 id="direct-contact-title">Contact Information</h2>
         <address class="contact-details">
           <dl class="contact-methods">
             {contactMethods.map(({ title, href, detail, icon }) => (
@@ -95,7 +102,7 @@ const contactSrcset = `${responsiveContactImage.srcSet.attribute}, ${contactImag
       </section>
 
       <section class="contact-profiles" aria-labelledby="social-profiles-title">
-        <h2 id="social-profiles-title">Social Profiles</h2>
+        <h2 id="social-profiles-title">Find Me Online</h2>
         <ul class="profile-links" role="list">
           {contactProfiles.map(({ title, href, icon }) => (
             <li>
@@ -109,6 +116,13 @@ const contactSrcset = `${responsiveContactImage.srcSet.attribute}, ${contactImag
     </div>
   </article>
 </BaseLayout>
+
+<script>
+  import { bindContactParallax } from '../../scripts/contact-parallax';
+
+  const hero = document.querySelector<HTMLElement>('[data-contact-hero]');
+  if (hero) bindContactParallax(hero);
+</script>
 
 <style>
   :global(.page-frame:has(> .page-content > .contact-page)) {
@@ -130,6 +144,8 @@ const contactSrcset = `${responsiveContactImage.srcSet.attribute}, ${contactImag
   }
 
   .contact-hero {
+    --contact-image-drift: clamp(3.5rem, 8vw, 7.5rem);
+    --contact-hero-end-space: clamp(2.5rem, 5vw, 4rem);
     position: relative;
     isolation: isolate;
     display: grid;
@@ -153,26 +169,28 @@ const contactSrcset = `${responsiveContactImage.srcSet.attribute}, ${contactImag
     object-position: center 56%;
   }
 
+  .contact-hero[data-parallax-active] .hero-image {
+    inset-block-start: calc(-1 * var(--contact-image-drift));
+    block-size: calc(100% + var(--contact-image-drift));
+    transform: translateY(calc(var(--contact-image-drift) * var(--contact-image-progress, 0)));
+  }
+
   .contact-hero::before {
     z-index: -1;
     content: '';
-    background: color-mix(in srgb, var(--paper) 87%, transparent);
+    background: linear-gradient(
+      color-mix(in srgb, var(--paper) 88%, transparent) calc(100% - var(--contact-hero-end-space)),
+      color-mix(in srgb, var(--paper) 64%, transparent)
+    );
   }
 
   .hero-content {
-    padding-block: clamp(1.75rem, 4vw, 3.75rem);
-  }
-
-  h1 {
-    font-size: calc(clamp(2rem, 4vw, 3.75rem) * var(--font-scale));
-    line-height: 1.08;
-    letter-spacing: -0.045em;
-    text-wrap: balance;
+    padding-block: clamp(1.75rem, 4vw, 3.75rem) var(--contact-hero-end-space);
   }
 
   .contact-topics {
     display: grid;
-    gap: var(--space-5);
+    gap: clamp(var(--space-4), 2.5vw, var(--space-5));
     max-inline-size: 56ch;
     margin-block: clamp(1.25rem, 3vw, 2rem) 0;
   }
@@ -181,13 +199,8 @@ const contactSrcset = `${responsiveContactImage.srcSet.attribute}, ${contactImag
     margin: 0 0 var(--space-1);
     font-family: var(--font-body);
     font-size: var(--type-h4);
-    font-weight: 700;
-  }
-
-  .contact-topics p {
-    margin: 0;
-    line-height: 1.55;
-    text-wrap: pretty;
+    font-weight: 650;
+    letter-spacing: 0;
   }
 
   .contact-topics section:focus-visible {
@@ -205,8 +218,7 @@ const contactSrcset = `${responsiveContactImage.srcSet.attribute}, ${contactImag
 
   .contact-directory h2 {
     margin: 0 0 var(--space-4);
-    font-size: calc(clamp(1.35rem, 2.4vw, 1.9rem) * var(--font-scale));
-    letter-spacing: -0.03em;
+    font-weight: 600;
   }
 
   .contact-details {
@@ -222,12 +234,14 @@ const contactSrcset = `${responsiveContactImage.srcSet.attribute}, ${contactImag
   }
 
   .contact-methods dt {
+    color: var(--muted-ink);
     font-size: var(--type-small);
+    font-weight: 550;
   }
 
   .contact-methods dd {
     margin: 0;
-    font-size: calc(clamp(1.05rem, 1.75vw, 1.3rem) * var(--font-scale));
+    font-size: var(--type-prose);
   }
 
   .contact-profiles {
@@ -236,6 +250,7 @@ const contactSrcset = `${responsiveContactImage.srcSet.attribute}, ${contactImag
   }
 
   .profile-links {
+    font-size: var(--type-prose);
     list-style: none;
   }
 
@@ -269,32 +284,6 @@ const contactSrcset = `${responsiveContactImage.srcSet.attribute}, ${contactImag
         color-mix(in srgb, var(--paper) 24%, transparent) 79%,
         transparent
       );
-    }
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    @supports (animation-timeline: --contact-hero) and (view-timeline-name: --contact-hero) {
-      .contact-hero {
-        --contact-image-drift: clamp(1.75rem, 5vw, 4.5rem);
-        view-timeline-name: --contact-hero;
-      }
-
-      :global(html:not([data-animations='off'])) .hero-image {
-        inset-block-start: calc(-1 * var(--contact-image-drift));
-        block-size: calc(100% + var(--contact-image-drift));
-        animation: contact-image-drift linear both;
-        animation-timeline: --contact-hero;
-        animation-range: exit;
-      }
-
-      @keyframes contact-image-drift {
-        from {
-          transform: translateY(0);
-        }
-        to {
-          transform: translateY(var(--contact-image-drift));
-        }
-      }
     }
   }
 </style>

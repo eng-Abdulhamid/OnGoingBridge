@@ -9,8 +9,6 @@ import ImageViewer from '../../components/ui/ImageViewer.astro';
 import { certifications } from '../../data/certifications';
 import PageMetadata from '../../components/layout/PageMetadata.astro';
 import { publishedPages } from '../../data/published-pages';
-
-const heading = publishedPages.certifications.heading.replace(' & ', ' &\u00a0');
 ---
 
 <BaseLayout>
@@ -26,7 +24,7 @@ const heading = publishedPages.certifications.heading.replace(' & ', ' &\u00a0')
     />
   </Fragment>
   <div class="exhibition">
-    <h1 data-certificate-title>{heading}</h1>
+    <h1 data-certificate-title>{publishedPages.certifications.heading}</h1>
     <CertificateIndex />
     <div class="certificate-list">
       {certifications.map((certificate, index) => (
@@ -59,12 +57,8 @@ const heading = publishedPages.certifications.heading.replace(' & ', ' &\u00a0')
 
 <style>
   h1 {
-    max-inline-size: 19ch;
-    margin: 0 0 clamp(1.25rem, 3vw, 2.5rem);
-    font-size: calc(clamp(1.95rem, 6vw, 5.6rem) * var(--font-scale));
-    font-weight: 450;
-    line-height: 1.04;
-    letter-spacing: -0.06em;
+    max-inline-size: 32ch;
+    margin: 0 0 clamp(1rem, 2.5vw, 1.75rem);
     overflow-wrap: anywhere;
     text-wrap: balance;
   }

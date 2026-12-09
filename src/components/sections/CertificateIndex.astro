@@ -3,7 +3,7 @@ import { certifications } from '../../data/certifications';
 ---
 
 <nav aria-label="Certificate contents">
-  <details>
+  <details class="certificate-disclosure">
     <summary>
       Jump to a certificate
       <span class="indicator" aria-hidden="true"></span>
@@ -16,10 +16,90 @@ import { certifications } from '../../data/certifications';
       ))}
     </ul>
   </details>
+  <ul class="certificate-rail" data-certificate-rail role="list">
+    {certifications.map(({ id, title }, index) => (
+      <li>
+        <a
+          class="rail-marker"
+          href={'#' + id}
+          aria-label={title}
+          aria-current={index === 0 ? 'location' : undefined}
+          data-link-tooltip="off"
+        >
+          <span class="rail-label" aria-hidden="true">
+            {title}
+          </span>
+        </a>
+      </li>
+    ))}
+  </ul>
 </nav>
 
+<script>
+  const rail = document.querySelector<HTMLElement>('[data-certificate-rail]');
+  if (rail) prepareCertificateRail(rail);
+
+  function prepareCertificateRail(rail: HTMLElement) {
+    const markers = [...rail.querySelectorAll<HTMLAnchorElement>('a')];
+    const targets = new Map<Element, HTMLAnchorElement>();
+    let current = rail.querySelector<HTMLAnchorElement>('[aria-current]');
+    let observer: IntersectionObserver | undefined;
+
+    for (const marker of markers) {
+      const target = document.getElementById(marker.hash.slice(1));
+      if (target) targets.set(target, marker);
+      marker.addEventListener('pointerleave', resetLabel);
+      marker.addEventListener('blur', resetLabel);
+    }
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape') return;
+      for (const marker of markers) {
+        if (marker.matches(':hover, :focus-visible')) marker.dataset.labelDismissed = '';
+      }
+    });
+    window.addEventListener('resize', observeReadingPosition);
+
+    const linkedMarker = markers.find((marker) => marker.hash === location.hash);
+    if (linkedMarker) setCurrentMarker(linkedMarker);
+    observeReadingPosition();
+
+    function observeReadingPosition() {
+      observer?.disconnect();
+      if (!rail.getClientRects().length) return;
+
+      const readingLine = Math.floor(window.innerHeight * 0.42);
+      const bottomMargin = window.innerHeight - readingLine - 1;
+
+      observer = new IntersectionObserver(
+        (entries) => {
+          const entry = entries.find(({ isIntersecting }) => isIntersecting);
+          const marker = entry && targets.get(entry.target);
+          if (marker) setCurrentMarker(marker);
+        },
+        { rootMargin: `-${readingLine}px 0px -${bottomMargin}px 0px` },
+      );
+      for (const target of targets.keys()) observer.observe(target);
+    }
+
+    function setCurrentMarker(marker: HTMLAnchorElement) {
+      if (marker === current) return;
+      current?.removeAttribute('aria-current');
+      marker.setAttribute('aria-current', 'location');
+      current = marker;
+    }
+  }
+
+  function resetLabel(event: Event) {
+    const marker = event.currentTarget;
+    if (marker instanceof HTMLAnchorElement && !marker.matches(':hover, :focus-visible')) {
+      delete marker.dataset.labelDismissed;
+    }
+  }
+</script>
+
 <style>
-  details {
+  .certificate-disclosure {
     border-block: var(--line);
   }
 
@@ -30,7 +110,7 @@ import { certifications } from '../../data/certifications';
     gap: var(--space-3);
     min-block-size: var(--target);
     padding: var(--space-2) 0;
-    font-weight: 650;
+    font-weight: 600;
   }
 
   summary::-webkit-details-marker {
@@ -47,7 +127,7 @@ import { certifications } from '../../data/certifications';
     content: '−';
   }
 
-  ul {
+  .certificate-disclosure ul {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
     gap: 0 var(--space-5);
@@ -56,13 +136,105 @@ import { certifications } from '../../data/certifications';
     list-style: none;
   }
 
-  a {
+  .certificate-disclosure a {
     display: flex;
     align-items: center;
     min-block-size: var(--target);
     padding-block: var(--space-2);
     border-block-start: var(--line);
+    font-size: var(--type-small);
+    line-height: 1.45;
     text-underline-offset: 0.2em;
     overflow-wrap: anywhere;
+  }
+
+  .certificate-rail {
+    display: none;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (min-width: 64em) and (min-height: 36em) and (hover: hover) and (pointer: fine) {
+    .certificate-disclosure {
+      display: none;
+    }
+
+    .certificate-rail {
+      position: fixed;
+      z-index: 2;
+      inset-block-start: calc((100dvh + var(--chrome-height)) / 2);
+      inset-inline-end: max(var(--space-2), env(safe-area-inset-right));
+      display: block;
+      transform: translateY(-50%);
+    }
+
+    :global(html:has(.menu-toggle[open])) .certificate-rail {
+      visibility: hidden;
+    }
+
+    .rail-marker {
+      position: relative;
+      display: grid;
+      inline-size: 1.75rem;
+      min-block-size: 1.5rem;
+      place-items: center end;
+      padding-inline-end: var(--space-1);
+      color: var(--muted-ink);
+      text-decoration: none;
+    }
+
+    .rail-marker::before {
+      inline-size: var(--space-4);
+      block-size: 3px;
+      border-radius: var(--radius-pill);
+      background-color: currentColor;
+      content: '';
+      transform: scaleX(0.75);
+      transform-origin: right;
+      transition: transform 160ms var(--ease-out);
+    }
+
+    .rail-marker:is(:hover, :focus-visible, [aria-current]) {
+      color: var(--ink);
+    }
+
+    .rail-marker:is(:hover, :focus-visible, [aria-current])::before {
+      transform: scaleX(1);
+    }
+
+    .rail-marker:focus-visible {
+      outline-offset: -2px;
+    }
+
+    .rail-label {
+      position: absolute;
+      z-index: 1;
+      inset-block-start: 50%;
+      inset-inline-end: 100%;
+      inline-size: max-content;
+      max-inline-size: 26rem;
+      visibility: hidden;
+      border: var(--line);
+      border-radius: var(--space-1);
+      padding: var(--space-2) var(--space-3);
+      background: var(--paper);
+      color: var(--ink);
+      font-size: var(--type-small);
+      line-height: 1.4;
+      overflow-wrap: anywhere;
+      transform: translateY(-50%);
+    }
+
+    .rail-marker:not([data-label-dismissed]):is(:hover, :focus-visible) .rail-label {
+      visibility: visible;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .rail-marker::before {
+      forced-color-adjust: none;
+      background-color: LinkText;
+    }
   }
 </style>

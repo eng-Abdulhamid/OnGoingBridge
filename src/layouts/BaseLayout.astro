@@ -2,6 +2,7 @@
 import LoadingBar from '../components/layout/LoadingBar.astro';
 import Header from '../components/layout/Header.astro';
 import Footer from '../components/layout/Footer.astro';
+import LinkTooltip from '../components/layout/LinkTooltip.astro';
 import { getCurrentPage } from '../data/navigation';
 import { siteLanguage, siteName } from '../data/published-pages';
 import '../styles/global.css';
@@ -49,6 +50,7 @@ const {
       </main>
     </div>
     {showFooter && <Footer />}
+    <LinkTooltip />
   </body>
 </html>
 

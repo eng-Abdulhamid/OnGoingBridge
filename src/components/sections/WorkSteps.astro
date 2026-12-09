@@ -63,8 +63,8 @@ import { publishedPages } from '../../data/published-pages';
 
 <style>
   .work-process {
-    --work-title-size: calc(clamp(1.8rem, 3.25vw, 3rem) * var(--font-scale));
-    --masthead-inset: clamp(0.75rem, 1.5vw, 1.1rem);
+    --work-title-size: calc(clamp(1.4rem, 3vw, 2.25rem) * var(--font-scale));
+    --masthead-inset: clamp(0.75rem, 1.3vw, 1rem);
     --chapter-gap: clamp(1.75rem, 5.2vw, 5rem);
     padding-inline: var(--work-inset);
   }
@@ -79,9 +79,7 @@ import { publishedPages } from '../../data/published-pages';
   h1,
   h2 {
     margin: 0;
-    font-weight: 490;
-    letter-spacing: -0.05em;
-    line-height: 1.08;
+    overflow-wrap: anywhere;
     text-wrap: balance;
   }
   h1 {
@@ -92,11 +90,15 @@ import { publishedPages } from '../../data/published-pages';
     grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
     align-items: center;
     column-gap: var(--chapter-gap);
-    padding-block: clamp(2rem, 4.75vw, 4rem);
-    scroll-margin-block-start: calc(2 * var(--masthead-inset) + 1.08 * var(--work-title-size));
+    padding-block: clamp(1.75rem, 4vw, 3.5rem);
+    scroll-margin-block-start: calc(
+      2 * var(--masthead-inset) + var(--heading-leading) * var(--work-title-size)
+    );
     background: var(--dash-inline) top left / 100% 1px no-repeat;
   }
   .chapter-copy {
+    display: grid;
+    gap: var(--space-3);
     grid-area: 1 / 2;
   }
   .chapter-art {
@@ -109,14 +111,13 @@ import { publishedPages } from '../../data/published-pages';
     grid-column: 2;
   }
   h2 {
-    font-size: calc(clamp(1.65rem, 3.4vw, 3.4rem) * var(--font-scale));
+    font-size: calc(clamp(1.3rem, 2.55vw, 2.05rem) * var(--font-scale));
   }
   .chapter-copy p {
-    margin: 1rem 0 0;
-    max-inline-size: 58ch;
-    color: var(--ink);
-    font-size: calc(clamp(1.125rem, 1.65vw, 1.3125rem) * var(--font-scale));
-    line-height: 1.6;
+    margin: 0;
+    max-inline-size: var(--prose-width);
+    font-size: var(--type-prose);
+    overflow-wrap: anywhere;
     text-wrap: pretty;
   }
   .chapter-art {
@@ -174,13 +175,15 @@ import { publishedPages } from '../../data/published-pages';
   }
   @media (max-width: 43em) {
     .work-process {
-      --work-title-size: calc(clamp(1.5rem, 7.5vw, 1.8rem) * var(--font-scale));
+      --work-title-size: calc(clamp(1.35rem, 6.25vw, 1.65rem) * var(--font-scale));
     }
 
     .work-step {
       grid-template-columns: 1fr;
-      row-gap: 1rem;
-      scroll-margin-block-start: calc(2 * var(--masthead-inset) + 2.16 * var(--work-title-size));
+      row-gap: var(--space-4);
+      scroll-margin-block-start: calc(
+        2 * (var(--masthead-inset) + var(--heading-leading) * var(--work-title-size))
+      );
     }
     .chapter-copy {
       display: contents;
@@ -188,9 +191,6 @@ import { publishedPages } from '../../data/published-pages';
     .work-step .chapter-art,
     .work-step:nth-child(even) .chapter-art {
       grid-area: 2 / 1;
-    }
-    .chapter-copy p {
-      margin: 0;
     }
     .work-step:first-child .chapter-art img {
       aspect-ratio: 1.5;
