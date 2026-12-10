@@ -4,7 +4,7 @@ Static Astro website for ongoingbridge.com.
 
 ## Shared foundation
 
-The five indexable pages use `src/layouts/BaseLayout.astro`. `src/data/published-pages.ts` supplies the navigation labels, canonical paths, page metadata, sitemap allowlist and editorial `contentUpdatedOn` dates. Update a page date when its main content, links or structured data change substantially. Astro generates `/sitemap-index.xml`, which is advertised by `robots.txt`. Cloudflare redirects the legacy `/sitemap.xml` URL to the sitemap index. The build checks that the sitemap entries and dates match the generated canonical HTML.
+The four indexable pages use `src/layouts/BaseLayout.astro`. `src/data/published-pages.ts` supplies the navigation labels, canonical paths, page metadata, sitemap allowlist and editorial `contentUpdatedOn` dates. Update a page date when its main content, links or structured data change substantially. Astro generates `/sitemap-index.xml`, which is advertised by `robots.txt`. Cloudflare redirects the legacy `/sitemap.xml` URL to the sitemap index. The build checks that the sitemap entries and dates match the generated canonical HTML.
 
 | Directory | Purpose |
 | --- | --- |
@@ -19,9 +19,11 @@ The five indexable pages use `src/layouts/BaseLayout.astro`. `src/data/published
 
 The Accessibility tools button opens a toolbar above the navigation. Preferences apply across pages in the current tab while the toolbar is open. Reset Toolbar restores the defaults, and closing the toolbar clears all preferences. Animations and 3D graphics follow the system reduced-motion preference by default.
 
-## Steps
+## Opening Doors
 
-Edit the four steps in `src/data/work-steps.ts`. The Earth texture and static poster are derived from NASA Earth Observatory’s Blue Marble Next Generation with Topography and Bathymetry, August 2004. The globe combines the terrain with cloud and night-light maps adapted from [Solar System Scope](https://www.solarsystemscope.com/textures/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The two maps are packed into resolution-specific WebP textures, and the static poster shows the opening view. The diagram draws illustrative routes from Hamid to the land coordinates in `src/data/earth-destinations.ts` and updates the routes when visitors rotate the globe. [NASA Earth Observatory](https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-topography-bathymetry/) · [Natural Earth land polygons](https://www.naturalearthdata.com/downloads/50m-physical-vectors/50m-land/)
+Edit the four collaboration steps in `src/data/work-steps.ts`. Older URLs for the Steps page redirect to `/OpeningDoors/`.
+
+The Earth texture and static poster are derived from NASA Earth Observatory’s Blue Marble Next Generation with Topography and Bathymetry, August 2004. The globe combines the terrain with cloud and night-light maps adapted from [Solar System Scope](https://www.solarsystemscope.com/textures/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The two maps are packed into resolution-specific WebP textures, and the static poster shows the opening view. The diagram draws illustrative routes from Hamid to the land coordinates in `src/data/earth-destinations.ts` and updates the routes when visitors rotate the globe. [NASA Earth Observatory](https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-topography-bathymetry/) · [Natural Earth land polygons](https://www.naturalearthdata.com/downloads/50m-physical-vectors/50m-land/)
 
 ## Local development
 

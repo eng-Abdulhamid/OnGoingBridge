@@ -41,6 +41,9 @@ function updateElements(parent: ParentNode, documentUrl: URL, isWithinMain = fal
 
   for (const child of parent.childNodes) {
     if (!defaultTreeAdapter.isElementNode(child) || child.namespaceURI !== html.NS.HTML) continue;
+    if (child.tagName === 'header' && child.attrs.some(({ name }) => name === 'data-site-header')) {
+      continue;
+    }
     const isMainContent = isWithinMain || child.tagName === 'main';
     if (child.tagName === 'a') hasChanges = openCrossDocumentLink(child, documentUrl) || hasChanges;
     if (isMainContent && proseElements.has(child.tagName)) {

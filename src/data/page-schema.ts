@@ -13,7 +13,7 @@ export function buildPageSchema(
   image: URL,
   sections?: readonly PageSection[],
 ) {
-  const { profile, openingDoors, work, contact } = publishedPages;
+  const { profile, openingDoors, contact } = publishedPages;
   const profileUrl = new URL(profile.href, site);
   const serviceUrl = new URL(openingDoors.href, site);
   const personId = new URL('#abdulhamid-abusaada', site).href;
@@ -23,7 +23,6 @@ export function buildPageSchema(
   const isProfile = page.href === profile.href;
   const isServiceOverview = page.href === openingDoors.href;
   const isContact = page.href === contact.href;
-  const coversService = isServiceOverview || page.href === work.href;
   const breadcrumbId = isProfile ? undefined : new URL('#breadcrumb', canonical).href;
   const sectionList = sections && buildSectionList(canonical, sections);
   const mainEntityIds: Partial<Record<PublishedPage['href'], string>> = {
@@ -32,6 +31,7 @@ export function buildPageSchema(
     [openingDoors.href]: serviceId,
   };
   const mainEntityId = mainEntityIds[page.href];
+  const primaryEntity = mainEntityId ? { '@id': mainEntityId } : undefined;
   const person = {
     '@type': 'Person',
     '@id': personId,
@@ -63,8 +63,10 @@ export function buildPageSchema(
         publisher: isContact ? undefined : { '@id': personId },
       },
       ...(!isContact ? [person] : []),
-      ...(coversService || isContact ? [{ '@type': 'Brand', '@id': brandId, name: siteName }] : []),
-      ...(coversService ? [service] : []),
+      ...(isServiceOverview || isContact
+        ? [{ '@type': 'Brand', '@id': brandId, name: siteName }]
+        : []),
+      ...(isServiceOverview ? [service] : []),
       ...(breadcrumbId ? [buildBreadcrumbs(site, breadcrumbId, page)] : []),
       {
         '@type': page.type,
@@ -74,9 +76,9 @@ export function buildPageSchema(
         description: page.description,
         inLanguage: siteLanguage,
         isPartOf: { '@id': websiteId },
-        about: coversService && !isServiceOverview ? { '@id': serviceId } : undefined,
         breadcrumb: breadcrumbId ? { '@id': breadcrumbId } : undefined,
-        mainEntity: mainEntityId ? { '@id': mainEntityId } : sectionList,
+        mainEntity:
+          primaryEntity && sectionList ? [primaryEntity, sectionList] : primaryEntity ?? sectionList,
       },
     ],
   };

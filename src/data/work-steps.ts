@@ -3,6 +3,11 @@ import stepTwo from '../assets/images/what-hani-does/step2.avif';
 import stepThree from '../assets/images/what-hani-does/step3.avif';
 import stepFour from '../assets/images/what-hani-does/step4.avif';
 
+export const workStepsSection = {
+  id: 'work-together',
+  title: 'Building Your Translation Business',
+} as const;
+
 export const workSteps = [
   {
     id: 'enhance-your-profile',

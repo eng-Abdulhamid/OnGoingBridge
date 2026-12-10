@@ -1,0 +1,71 @@
+.header-wordmark {
+  --wordmark-highlight: #ffbc68;
+  --wordmark-foreground: var(--ink);
+  --wordmark-accent: var(--accent);
+  --wordmark-cutout: var(--paper);
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.1em;
+  color: var(--wordmark-foreground);
+  font:
+    750 clamp(1.125rem, 0.96rem + 0.7vw, 1.5rem) / 1 'Sora',
+    system-ui,
+    sans-serif;
+  letter-spacing: -0.055em;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.header-wordmark .wordmark-lead {
+  font-family: 'DM Sans', system-ui, sans-serif;
+  font-size: 0.96em;
+  font-style: italic;
+}
+
+.header-wordmark .wordmark-bridge {
+  position: relative;
+  padding: 0.16em 0.22em 0.34em;
+  border-radius: 0.14em;
+  color: var(--wordmark-accent);
+}
+
+.header-wordmark .wordmark-bridge::after {
+  position: absolute;
+  inset-inline: 0.22em;
+  inset-block-end: 0.13em;
+  block-size: 2px;
+  background: currentColor;
+  transform: scaleX(0.52);
+  transform-origin: left;
+  content: '';
+}
+
+.brand-home:is(:hover, :focus-visible, :active) .header-wordmark .wordmark-bridge {
+  background-color: var(--wordmark-highlight);
+  color: var(--wordmark-cutout);
+}
+
+.brand-home:is(:hover, :focus-visible, :active) .header-wordmark .wordmark-bridge::after {
+  transform: scaleX(1);
+}
+
+:root:is([data-colour-monochrome], [data-colour-theme]:not([data-colour-theme='brand']))
+  .header-wordmark {
+  --wordmark-highlight: var(--ink);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .header-wordmark .wordmark-bridge::after {
+    transition: transform 200ms var(--ease-out);
+  }
+}
+
+@media (forced-colors: active) {
+  .header-wordmark {
+    --wordmark-highlight: LinkText;
+    --wordmark-foreground: LinkText;
+    --wordmark-accent: LinkText;
+    --wordmark-cutout: Canvas;
+    forced-color-adjust: none;
+  }
+}

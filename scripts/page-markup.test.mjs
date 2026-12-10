@@ -46,6 +46,18 @@ test('adds safe new-tab targets exclusively to links crossing documents', () => 
   assert.match(result, /href="\/file\.pdf" download="">Download/);
 });
 
+test('keeps cross-document links in the site header in the current tab', () => {
+  const header = `<header data-site-header="">
+    <a href="/OpeningDoors/">Home</a>
+    <nav><a href="/ContactMe/">Contact</a></nav>
+  </header>`;
+  const outsideLink = '<a href="/ContactMe/">Get in touch</a>';
+  const result = formatPageMarkup(`${header}<main>${outsideLink}</main>`, pageUrl);
+
+  assert.ok(result.includes(header));
+  assert.match(result, /href="\/ContactMe\/" target="_blank" rel="noopener">Get in touch/);
+});
+
 test('preserves metadata, scripts and literal preformatted content', () => {
   const source = `<title>One. Two.</title><meta name="description" content="One. Two.">
     <script>const copy = 'One. Two.';</script>

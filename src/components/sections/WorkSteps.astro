@@ -1,21 +1,23 @@
 ---
 import { Image } from 'astro:assets';
 import ImageViewerTrigger from '../ui/ImageViewerTrigger.astro';
-import { workSteps } from '../../data/work-steps';
-import { publishedPages } from '../../data/published-pages';
+import { workSteps, workStepsSection } from '../../data/work-steps';
+
+const { id, title } = workStepsSection;
+const headingId = `${id}-title`;
 ---
 
-<section class="work-process" aria-labelledby="work-together-title">
+<section class="work-process" {id} aria-labelledby={headingId} tabindex="-1">
   <header class="process-masthead">
-    <h1 id="work-together-title">{publishedPages.work.heading}</h1>
+    <h2 id={headingId}>{title}</h2>
   </header>
   <div class="chapters">
-    {workSteps.map((step, index) => (
+    {workSteps.map((step) => (
       <article class="work-step" id={step.id} aria-labelledby={`${step.id}-title`}>
         <div class="chapter-copy">
-          <h2 id={`${step.id}-title`}>
+          <h3 id={`${step.id}-title`}>
             {step.number}. {step.title}
-          </h2>
+          </h3>
           {step.paragraphs.map((paragraph) => (
             <p>{paragraph}</p>
           ))}
@@ -33,9 +35,8 @@ import { publishedPages } from '../../data/published-pages';
               format="avif"
               quality={72}
               widths={[320, 480, 720, 960]}
-              sizes={`${index ? 'auto, ' : ''}(max-width: 43em) 80vw, min(40vw, 32rem)`}
-              loading={index ? 'lazy' : 'eager'}
-              fetchpriority={index ? undefined : 'high'}
+              sizes="auto, (max-width: 43em) 80vw, min(40vw, 32rem)"
+              loading="lazy"
             />
           </ImageViewerTrigger>
           {step.paymentSplit && (
@@ -63,10 +64,11 @@ import { publishedPages } from '../../data/published-pages';
 
 <style>
   .work-process {
+    --work-rule: color-mix(in srgb, var(--primary) 30%, var(--paper));
     --work-title-size: calc(clamp(1.4rem, 3vw, 2.25rem) * var(--font-scale));
     --masthead-inset: clamp(0.75rem, 1.3vw, 1rem);
     --chapter-gap: clamp(1.75rem, 5.2vw, 5rem);
-    padding-inline: var(--work-inset);
+    padding-inline: var(--opening-inset);
   }
   .process-masthead {
     position: sticky;
@@ -76,13 +78,13 @@ import { publishedPages } from '../../data/published-pages';
     background: var(--paper);
     border-block-end: 1px solid var(--work-rule);
   }
-  h1,
-  h2 {
+  h2,
+  h3 {
     margin: 0;
     overflow-wrap: anywhere;
     text-wrap: balance;
   }
-  h1 {
+  h2 {
     font-size: var(--work-title-size);
   }
   .work-step {
@@ -95,6 +97,12 @@ import { publishedPages } from '../../data/published-pages';
       2 * var(--masthead-inset) + var(--heading-leading) * var(--work-title-size)
     );
     background: var(--dash-inline) top left / 100% 1px no-repeat;
+  }
+  :global([data-large-navigation]) .process-masthead {
+    position: static;
+  }
+  :global([data-large-navigation]) .work-step {
+    scroll-margin-block-start: 0;
   }
   .chapter-copy {
     display: grid;
@@ -110,7 +118,7 @@ import { publishedPages } from '../../data/published-pages';
   .work-step:nth-child(even) .chapter-art {
     grid-column: 2;
   }
-  h2 {
+  h3 {
     font-size: calc(clamp(1.3rem, 2.55vw, 2.05rem) * var(--font-scale));
   }
   .chapter-copy p {

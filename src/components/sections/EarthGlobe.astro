@@ -1,72 +1,60 @@
 ---
 import { Image } from 'astro:assets';
 import earthPoster from '../../assets/images/what-hani-does/earth-poster.avif';
-import { networkLayouts, projectDestinations, placeDestination } from '../../scripts/earth-network';
+import { networkLayout, projectDestinations, placeDestination } from '../../scripts/earth-network';
 
-const destinations = projectDestinations();
+const { width, height, globeTop, translator, hani, nodeY } = networkLayout;
+const routes = projectDestinations().map(placeDestination);
 ---
 
 <figure class="earth-diagram" id="earth-title" data-earth data-image-shield>
-  <div class="earth-sphere" data-earth-sphere>
-    <Image
-      class="earth-poster"
-      src={earthPoster}
-      alt=""
-      format="avif"
-      quality={72}
-      widths={[320, 480, 640, 720, 840, 960]}
-      sizes="(max-width: 42em) min(calc(100vw - 2 * clamp(1rem, 4vw, 4rem) - 2 * clamp(1rem, 4.2vw, 3.75rem) - 2px), 25rem), min(41vw, 33.6rem)"
-      loading="lazy"
-    />
+  <div
+    class="earth-visual"
+    style={{
+      '--earth-ratio': `${width} / ${height}`,
+      '--earth-offset': `${(globeTop / height) * 100}%`,
+    }}
+  >
+    <div class="earth-sphere" data-earth-sphere>
+      <Image
+        class="earth-poster"
+        src={earthPoster}
+        alt=""
+        format="avif"
+        quality={72}
+        widths={[320, 480, 640, 720, 840, 960]}
+        sizes="(max-width: 53.99em) min(82vw, 22rem), min(40vw, 28rem)"
+        loading="eager"
+        fetchpriority="high"
+      />
+    </div>
+    <svg class="connections" viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
+      <defs>
+        <linearGradient id="earth-route">
+          <stop stop-color="var(--accent)" stop-opacity=".65" />
+          <stop offset="52%" stop-color="var(--ink)" stop-opacity=".55" />
+          <stop offset="90%" stop-color="var(--ink)" />
+        </linearGradient>
+      </defs>
+      <path class="translator-link" d={`M ${translator} ${nodeY} H ${hani}`} />
+      {routes.map(({ x, y, path, opacity }) => (
+        <g data-route opacity={opacity}>
+          {path && <path class="route" stroke="url(#earth-route)" d={path} />}
+          <circle
+            class:list={['destination', { 'supporting-dot': !path }]}
+            cx={x}
+            cy={y}
+            r={path ? 3.2 : 2}
+          />
+        </g>
+      ))}
+      <circle class="network-node" cx={translator} cy={nodeY} r="3.2" />
+      <circle class="network-node" cx={hani} cy={nodeY} r="3.2" />
+      <text x={translator} y={nodeY - 13}>Translator</text>
+      <text x={hani} y={nodeY - 13}>Hamid</text>
+    </svg>
   </div>
-  {networkLayouts.map((layout) => {
-    const isWide = layout.name === 'wide';
-    return (
-      <svg
-        class="connections"
-        data-network={layout.name}
-        viewBox={`0 0 ${layout.width} ${layout.height}`}
-        aria-hidden="true"
-      >
-        <defs>
-          <linearGradient id={`route-${layout.name}`}>
-            <stop stop-color="var(--ink)" stop-opacity=".36" />
-            <stop offset="52%" stop-color="var(--ink)" stop-opacity=".55" />
-            <stop offset="90%" stop-color="var(--ink)" />
-          </linearGradient>
-        </defs>
-        <path
-          class="translator-link"
-          d={`M ${layout.translator} ${layout.nodeY} H ${layout.hani}`}
-        />
-        {destinations.map((destination) => {
-          const route = placeDestination(layout, destination);
-          return (
-            <g data-route opacity={route.opacity}>
-              {route.path && (
-                <path class="route" stroke={`url(#route-${layout.name})`} d={route.path} />
-              )}
-              <circle
-                class:list={['destination', { 'supporting-dot': !route.path }]}
-                cx={route.x}
-                cy={route.y}
-                r={route.path ? (isWide ? 4 : 3.2) : isWide ? 2.5 : 2}
-              />
-            </g>
-          );
-        })}
-        <text x={layout.translator} y={layout.nodeY - 13}>
-          Translator
-        </text>
-        <text x={layout.hani} y={layout.nodeY - 13}>
-          Hamid
-        </text>
-      </svg>
-    );
-  })}
-  <span id="earth-controls" hidden>
-    Drag, tap an area, or use the arrow keys to rotate the Earth.
-  </span>
+  <span id="earth-controls" hidden>Use the arrow keys to rotate the globe.</span>
   <figcaption class="visually-hidden">
     Hamid connects freelance translators with translation companies around the world. The
     connections are illustrative.
@@ -82,17 +70,18 @@ const destinations = projectDestinations();
 
 <style>
   .earth-diagram {
-    --earth-inset: clamp(1rem, 4.2vw, 3.75rem);
+    inline-size: min(100%, 22rem);
+    margin: 0 auto;
+  }
+  .earth-visual {
     position: relative;
-    inline-size: min(100% - 2 * var(--earth-inset), 70rem);
-    aspect-ratio: 1000 / 480;
-    margin: clamp(1.25rem, 2vw, 2rem) auto clamp(2rem, 4vw, 4rem);
+    aspect-ratio: var(--earth-ratio);
   }
   .earth-sphere {
     position: absolute;
-    inset-block-start: 0;
+    inset-block-start: var(--earth-offset);
     inset-inline-end: 0;
-    inline-size: 48%;
+    inline-size: 100%;
     aspect-ratio: 1;
     border-radius: 50%;
   }
@@ -121,14 +110,14 @@ const destinations = projectDestinations();
     pointer-events: none;
     overflow: visible;
   }
-  [data-network='narrow'] {
-    display: none;
-  }
   .route,
   .translator-link {
     fill: none;
     stroke-width: 1.4;
     vector-effect: non-scaling-stroke;
+  }
+  .network-node {
+    fill: var(--accent);
   }
   .route {
     stroke-width: 1;
@@ -151,7 +140,7 @@ const destinations = projectDestinations();
   text {
     fill: var(--primary);
     text-anchor: middle;
-    font: 550 calc(23px * var(--font-scale)) var(--font-heading);
+    font: 550 calc(17px * var(--font-scale)) var(--font-heading);
   }
   .visually-hidden {
     position: absolute;
@@ -161,23 +150,9 @@ const destinations = projectDestinations();
     overflow: hidden;
     white-space: nowrap;
   }
-  @media (max-width: 42em) {
+  @media (min-width: 54em) {
     .earth-diagram {
-      inline-size: min(100% - 2 * var(--earth-inset), 25rem);
-      aspect-ratio: 360 / 465;
-    }
-    .earth-sphere {
-      inset-block-start: 22.580645%;
-      inline-size: 100%;
-    }
-    [data-network='wide'] {
-      display: none;
-    }
-    [data-network='narrow'] {
-      display: block;
-    }
-    text {
-      font-size: calc(17px * var(--font-scale));
+      inline-size: min(100%, 28rem);
     }
   }
 </style>

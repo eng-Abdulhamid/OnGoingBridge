@@ -1,4 +1,4 @@
-const linkSelector = 'a[href]:not(.skip-link):not([data-link-tooltip="off"])';
+const linkSelector = 'a[href]:not(.skip-link, [data-link-tooltip="off"], [data-site-header] a)';
 const previewProtocols = new Set(['http:', 'https:', 'mailto:', 'tel:']);
 const hoverDelay = 360;
 const dismissDelay = 140;

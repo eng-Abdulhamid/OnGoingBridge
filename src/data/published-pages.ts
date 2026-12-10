@@ -1,7 +1,7 @@
 const profileName = 'Abdulhamid Hani Abdulhamid Abusaada';
 const profileLabel = 'About Me';
 const contactLabel = 'Contact Me';
-const workHeading = 'Building Your Translation Business';
+const openingDoorsHeading = 'Bridging Talent and Opportunity';
 
 export const siteOrigin = 'https://ongoingbridge.com';
 export const siteName = 'OnGoingBridge';
@@ -12,11 +12,11 @@ export const publishedPages = {
     href: '/AboutMe/',
     label: profileLabel,
     type: 'ProfilePage',
-    contentUpdatedOn: '2026-12-09',
+    contentUpdatedOn: '2026-12-10',
     heading: `${profileName} (Hamid)`,
-    title: `Hamid Abusaada | Backend Developer & Founder of ${siteName}`,
+    title: 'Hamid Abusaada | Backend Developer & Business Development',
     description:
-      'Abdulhamid Abusaada is an ASP.NET Core backend developer, business development specialist, computer science student and founder of OnGoingBridge.',
+      'Hamid Abusaada is an ASP.NET Core backend developer and business development specialist who helps freelancers reach companies and grow their careers.',
     person: {
       name: profileName,
       givenName: 'Abdulhamid',
@@ -25,26 +25,20 @@ export const publishedPages = {
       alternateName: 'Hamid',
       jobTitle: 'Backend Developer & Business Development Specialist',
     },
+    education: {
+      institution: 'University of the Arts London',
+      href: 'https://www.arts.ac.uk/',
+    },
   },
   openingDoors: {
     href: '/OpeningDoors/',
     label: 'Opening Doors',
     type: 'WebPage',
-    contentUpdatedOn: '2026-12-09',
-    heading: 'Bridging Translation Education and Professional Practice',
-    title: `Translation Education and Professional Practice | ${siteName}`,
+    contentUpdatedOn: '2026-12-10',
+    heading: openingDoorsHeading,
+    title: `${openingDoorsHeading} | ${siteName}`,
     description:
-      'OnGoingBridge helps translators build a freelance practice and seeks university partnerships to introduce students to the translation market before graduation.',
-  },
-  work: {
-    href: '/Steps/',
-    label: 'Steps',
-    type: 'WebPage',
-    contentUpdatedOn: '2026-11-28',
-    heading: workHeading,
-    title: `${workHeading} | ${siteName}`,
-    description:
-      'See how OnGoingBridge helps freelance translators develop their CV, reach suitable companies, negotiate rates and manage assignments through to payment.',
+      'OnGoingBridge helps freelancers reach businesses worldwide. Explore the steps for building a translation business, from developing a CV to getting paid.',
   },
   certifications: {
     href: '/Certifications/',

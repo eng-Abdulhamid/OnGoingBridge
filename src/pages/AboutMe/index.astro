@@ -7,10 +7,11 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageMetadata from '../../components/layout/PageMetadata.astro';
 import ImageViewer from '../../components/ui/ImageViewer.astro';
 import ImageViewerTrigger from '../../components/ui/ImageViewerTrigger.astro';
-import { publishedPages, siteName } from '../../data/published-pages';
+import { publishedPages } from '../../data/published-pages';
 
 const { profile } = publishedPages;
 const { name, jobTitle } = profile.person;
+const { institution, href: universityUrl } = profile.education;
 const portraitAlt = `Portrait of ${name}`;
 const fullSizePortrait = await getImage({ src: portrait, format: 'avif', quality: 'high' });
 ---
@@ -25,7 +26,6 @@ const fullSizePortrait = await getImage({ src: portrait, format: 'avif', quality
     <header class="profile-intro">
       <h1>{profile.heading}</h1>
       <p class="profile-role">{jobTitle}</p>
-      <p class="profile-focus">Founder of {siteName} and computer science student</p>
     </header>
     <ImageViewerTrigger
       class="portrait"
@@ -39,7 +39,7 @@ const fullSizePortrait = await getImage({ src: portrait, format: 'avif', quality
         format="avif"
         quality="high"
         widths={[320, 480, 640, 800, portrait.width]}
-        sizes="(min-width: 48em) min(34vw, 26rem), min(90vw, 17.5rem)"
+        sizes="(min-width: 48em) min(36vw, 25rem), min(82vw, 19rem)"
         loading="eager"
         fetchpriority="high"
       />
@@ -62,16 +62,17 @@ const fullSizePortrait = await getImage({ src: portrait, format: 'avif', quality
         database technologies.
       </p>
       <p>
-        I studied Computer Systems Engineering for one year in Gaza before continuing my education
-        at the University of the Arts London, where I am currently studying for a BSc (Hons) in
-        Computer Science.
+        My aim is to make it easier for freelancers to find clients, for companies to find skilled
+        professionals and for both sides to build lasting working relationships.
       </p>
-      <p>
-        I founded {siteName} with the ambition of building one of the largest global platforms
-        connecting freelancers with companies. My aim is to make it easier for freelancers to find
-        clients, for companies to find skilled professionals and for both sides to build lasting
-        working relationships.
-      </p>
+      <section class="profile-education" aria-labelledby="profile-education-title">
+        <h2 id="profile-education-title">Education</h2>
+        <p>
+          I studied Computer Systems Engineering for one year in Gaza before continuing my
+          education at the <a href={universityUrl}>{institution}</a>, where I am currently studying
+          for a BSc (Hons) in Computer Science.
+        </p>
+      </section>
     </div>
   </article>
   <ImageViewer />
@@ -82,7 +83,7 @@ const fullSizePortrait = await getImage({ src: portrait, format: 'avif', quality
     display: grid;
     grid-template-areas: 'intro' 'portrait' 'biography';
     grid-template-columns: minmax(0, 1fr);
-    row-gap: clamp(var(--space-4), 2.25vw, var(--space-5));
+    gap: clamp(var(--space-5), 3vw, 2rem);
   }
 
   .profile-intro {
@@ -92,8 +93,8 @@ const fullSizePortrait = await getImage({ src: portrait, format: 'avif', quality
   }
 
   h1 {
-    max-inline-size: 25ch;
-    font-size: calc(clamp(1.5rem, 2.2vw, 1.875rem) * var(--font-scale));
+    max-inline-size: 23ch;
+    font-size: calc(clamp(1.75rem, 3.4vw, 3rem) * var(--font-scale));
     font-weight: 600;
     line-height: var(--heading-leading, 1.2);
     letter-spacing: -0.03em;
@@ -102,22 +103,16 @@ const fullSizePortrait = await getImage({ src: portrait, format: 'avif', quality
 
   .profile-role {
     margin-block-start: var(--space-2);
-    color: var(--primary);
+    color: var(--muted-ink);
     font-size: var(--type-prose, var(--type-body));
     font-weight: 600;
     line-height: 1.4;
   }
 
-  .profile-focus {
-    margin-block-start: var(--space-1);
-    color: var(--muted-ink);
-    font-size: var(--type-small);
-  }
-
   .portrait {
     grid-area: portrait;
     inline-size: 100%;
-    max-inline-size: 17.5rem;
+    max-inline-size: 19rem;
     align-self: start;
     border: var(--line);
     border-radius: var(--space-1);
@@ -140,12 +135,25 @@ const fullSizePortrait = await getImage({ src: portrait, format: 'avif', quality
     display: grid;
     align-content: start;
     gap: var(--space-4);
-    max-inline-size: var(--prose-width, 65ch);
+    max-inline-size: var(--prose-width);
     border-block-start: var(--line);
     padding-block-start: var(--space-4);
-    font-size: var(--type-prose, var(--type-body));
-    line-height: 1.7;
-    overflow-wrap: anywhere;
+  }
+
+  .profile-education {
+    margin-block-start: var(--space-2);
+    padding-block-start: var(--space-4);
+    border-block-start: var(--line);
+  }
+
+  .profile-education h2 {
+    margin: 0 0 var(--space-2);
+    font-size: var(--type-h3);
+  }
+
+  .profile-education a {
+    font-weight: 650;
+    text-underline-offset: 0.17em;
   }
 
   p {
@@ -154,13 +162,14 @@ const fullSizePortrait = await getImage({ src: portrait, format: 'avif', quality
 
   @media (min-width: 48em) {
     .profile {
-      grid-template-areas: 'portrait intro' 'portrait biography';
-      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+      grid-template-areas: 'intro portrait' 'biography portrait';
+      grid-template-columns: minmax(0, 1.38fr) minmax(0, 1fr);
       grid-template-rows: auto 1fr;
       column-gap: clamp(var(--space-5), 4vw, 4rem);
     }
     .portrait {
-      max-inline-size: 26rem;
+      max-inline-size: 25rem;
+      justify-self: end;
     }
   }
 </style>
