@@ -21,7 +21,7 @@ const responsiveContactImage = await getImage({
 const contactSrcset = `${responsiveContactImage.srcSet.attribute}, ${contactImage.src} ${contactImage.width}w`;
 ---
 
-<BaseLayout>
+<BaseLayout faviconHref="/icons/favicon-contact-me.svg">
   <Fragment slot="head">
     <link rel="preload" href={bodyFont} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={headingFont} as="font" type="font/woff2" crossorigin />

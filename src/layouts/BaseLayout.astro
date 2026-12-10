@@ -4,7 +4,7 @@ import Header from '../components/layout/Header.astro';
 import Footer from '../components/layout/Footer.astro';
 import LinkTooltip from '../components/layout/LinkTooltip.astro';
 import { getCurrentPage } from '../data/navigation';
-import { siteLanguage, siteName } from '../data/published-pages';
+import { siteLanguage } from '../data/published-pages';
 import '../styles/global.css';
 
 interface Props {
@@ -32,9 +32,9 @@ const {
         navigation: auto;
       }
     </style>
+    <title>{page.label}</title>
     <link rel="icon" href={faviconHref} type="image/svg+xml" sizes="any" />
     <slot name="head">
-      <title>{page.label} | {siteName}</title>
       <meta name="robots" content="noindex" />
     </slot>
   </head>
