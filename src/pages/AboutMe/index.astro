@@ -16,7 +16,7 @@ const portraitAlt = `Portrait of ${name}`;
 const fullSizePortrait = await getImage({ src: portrait, format: 'avif', quality: 'high' });
 ---
 
-<BaseLayout>
+<BaseLayout faviconHref="/icons/favicon-me.svg">
   <Fragment slot="head">
     <link rel="preload" href={bodyFont} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={headingFont} as="font" type="font/woff2" crossorigin />

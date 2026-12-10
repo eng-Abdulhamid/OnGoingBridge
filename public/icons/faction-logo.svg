@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1254 1254">
+  <defs>
+    <linearGradient id="groove" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#8e8e8e"/><stop offset=".5" stop-color="#bcbcbc"/><stop offset="1" stop-color="#f7f7f7"/>
+    </linearGradient>
+    <linearGradient id="groove2" x1="1" y1="1" x2="0" y2="0">
+      <stop stop-color="#8e8e8e"/><stop offset=".5" stop-color="#bcbcbc"/><stop offset="1" stop-color="#f7f7f7"/>
+    </linearGradient>
+  </defs>
+  <path fill="#000" d="M0 0h1254v1254H0z"/>
+  <path fill="#fff" d="M249 924V449c0-123 99-224 223-224h306L555 449h-77q-14 0-14 15v241zM981 252v492c0 123-99 223-223 223H435l227-228h75q16 0 16-16V487z"/>
+  <path fill="url(#groove)" d="M282 608V451c0-106 85-192 192-192h253l-253 7c-99 0-186 86-188 185z"/>
+  <path fill="url(#groove2)" d="M949 638v101c0 108-85 193-193 193H505l251-7c102-4 186-86 189-186z"/>
+</svg>
