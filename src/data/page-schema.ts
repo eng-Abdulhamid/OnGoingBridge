@@ -19,7 +19,7 @@ export function buildPageSchema(
   const personId = new URL('#abdulhamid-abusaada', site).href;
   const websiteId = new URL('#website', site).href;
   const brandId = new URL('#ongoingbridge', site).href;
-  const serviceId = new URL('#translation-marketing', serviceUrl).href;
+  const serviceId = new URL('#freelance-business-development', serviceUrl).href;
   const isProfile = page.href === profile.href;
   const isServiceOverview = page.href === openingDoors.href;
   const isContact = page.href === contact.href;
@@ -43,10 +43,10 @@ export function buildPageSchema(
   const service = {
     '@type': 'Service',
     '@id': serviceId,
-    name: 'Marketing and business development for freelance translators',
+    name: 'Marketing and business development for freelancers',
     url: serviceUrl.href,
     description:
-      'Support for freelance translators with CVs, outreach to translation companies, rate negotiation and invoicing.',
+      'Support for freelancers with professional profiles, client outreach, rate negotiation and invoicing.',
     provider: { '@id': personId },
     brand: { '@id': brandId },
   };

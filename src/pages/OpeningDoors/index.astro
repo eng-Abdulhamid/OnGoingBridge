@@ -1,32 +1,47 @@
 ---
-import { getImage, Image } from 'astro:assets';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageMetadata from '../../components/layout/PageMetadata.astro';
 import EarthGlobe from '../../components/sections/EarthGlobe.astro';
 import WorkSteps from '../../components/sections/WorkSteps.astro';
 import ImageViewer from '../../components/ui/ImageViewer.astro';
-import ImageViewerTrigger from '../../components/ui/ImageViewerTrigger.astro';
 import SectionDivider from '../../components/ui/SectionDivider.astro';
 import { publishedPages, siteName } from '../../data/published-pages';
 import { workSteps, workStepsSection } from '../../data/work-steps';
 import bodyFont from '../../assets/fonts/dm-sans-latin.woff2?url';
 import headingFont from '../../assets/fonts/sora-latin.woff2?url';
 import earthPoster from '../../assets/images/what-hani-does/earth-poster.avif';
-import journeyDiagram from '../../assets/images/opening-doors/translator-professional-journey.avif';
-import fullSizeDiagram from '../../assets/images/opening-doors/translator-professional-journey-full.jpg';
 
 const { openingDoors } = publishedPages;
-const diagramAlt =
-  'Circular diagram of the seven stages in a freelance translator’s career, from building a profile to finding repeat work.';
-const diagramSizes = '(max-width: 53.99em) min(82vw, 36rem), min(42vw, 34rem)';
-const responsiveDiagram = await getImage({
-  src: journeyDiagram,
-  format: 'avif',
-  quality: 65,
-  width: 768,
-  widths: [320, 480, 640, 768, 960, 1200],
-});
-const diagramSrcset = `${responsiveDiagram.srcSet.attribute}, ${journeyDiagram.src} ${journeyDiagram.width}w`;
+const journeyStages = [
+  {
+    title: 'Build a professional profile',
+    detail: 'Show your skills, experience and examples of your work.',
+  },
+  {
+    title: 'Find potential clients',
+    detail: 'Research businesses that could benefit from your services.',
+  },
+  {
+    title: 'Agree on a project',
+    detail: 'Set the scope, rate and deadline before work begins.',
+  },
+  {
+    title: 'Deliver the work',
+    detail: 'Meet the agreed requirements and deadline.',
+  },
+  {
+    title: 'Send an invoice',
+    detail: 'Bill for the work according to the agreed terms.',
+  },
+  {
+    title: 'Receive payment',
+    detail: 'Track payment dates and follow up on overdue invoices.',
+  },
+  {
+    title: 'Build repeat business',
+    detail: 'Maintain client relationships and pursue new opportunities.',
+  },
+];
 ---
 
 <BaseLayout>
@@ -54,8 +69,8 @@ const diagramSrcset = `${responsiveDiagram.srcSet.attribute}, ${journeyDiagram.s
       </div>
       <div class="hero-details">
         <p>
-          Since 2022, I have helped freelance translators find clients. Through {siteName}, I aim to
-          connect independent professionals across industries with businesses worldwide.
+          Since 2022, I have helped independent professionals find clients. Through {siteName}, I aim
+          to connect freelancers across industries with businesses worldwide.
         </p>
         <a class="hero-link" href={'#' + workStepsSection.id} data-link-tooltip="off">
           See the steps
@@ -66,61 +81,16 @@ const diagramSrcset = `${responsiveDiagram.srcSet.attribute}, ${journeyDiagram.s
     <section class="journey" aria-labelledby="journey-title">
       <SectionDivider />
       <h2 id="journey-title">The Freelance Journey</h2>
-      <div class="journey-content">
-        <ol class="journey-steps">
+      <ol class="journey-steps">
+        {journeyStages.map(({ title, detail }) => (
           <li>
-            <strong>Build your translator profile.</strong> Present your qualifications, skills and
-            specialisations.
+            <div class="journey-stage">
+              <strong>{title}</strong>
+              <p>{detail}</p>
+            </div>
           </li>
-          <li>
-            <strong>Approach companies.</strong> Research reputable translation companies and
-            introduce your services.
-          </li>
-          <li>
-            <strong>Secure a project.</strong> Evaluate the opportunity and agree on the scope, rate
-            and deadline.
-          </li>
-          <li>
-            <strong>Complete the work.</strong> Deliver translations within the agreed deadlines.
-          </li>
-          <li>
-            <strong>Submit an invoice.</strong> Prepare and send an invoice based on the agreed
-            terms.
-          </li>
-          <li>
-            <strong>Receive payment.</strong> Follow up on outstanding invoices and collect payment.
-          </li>
-          <li>
-            <strong>Grow your career.</strong> Develop lasting client relationships and pursue new
-            opportunities.
-          </li>
-        </ol>
-        <figure class="journey-figure">
-          <picture data-image-shield>
-            <source type="image/avif" srcset={diagramSrcset} sizes={diagramSizes} />
-            <Image
-              class="journey-image"
-              src={journeyDiagram}
-              alt={diagramAlt}
-              format="webp"
-              quality={70}
-              widths={[320, 480, 640, 960, 1536]}
-              sizes={diagramSizes}
-              loading="lazy"
-            />
-          </picture>
-          <figcaption>
-            <ImageViewerTrigger
-              class="diagram-link"
-              image={fullSizeDiagram}
-              alt={diagramAlt}
-              label="View full-size overview diagram"
-            >
-              View full-size overview diagram
-            </ImageViewerTrigger>
-          </figcaption>
-        </figure>
-      </div>
+        ))}
+      </ol>
     </section>
 
     <section class="career-guidance" aria-labelledby="independent-career-title">
@@ -211,15 +181,7 @@ const diagramSrcset = `${responsiveDiagram.srcSet.attribute}, ${journeyDiagram.s
     gap: var(--space-5);
   }
 
-  .journey-content {
-    display: grid;
-    align-items: start;
-    gap: var(--opening-gap);
-  }
-
   .journey-steps {
-    display: grid;
-    gap: var(--space-2);
     margin: 0;
     padding-inline-start: 1.65em;
     font-size: var(--type-prose);
@@ -228,7 +190,12 @@ const diagramSrcset = `${responsiveDiagram.srcSet.attribute}, ${journeyDiagram.s
   }
 
   .journey-steps li {
+    padding-block: var(--space-2);
     padding-inline-start: var(--space-1);
+  }
+
+  .journey-steps li + li {
+    border-block-start: var(--line);
   }
 
   .journey-steps li::marker {
@@ -236,22 +203,17 @@ const diagramSrcset = `${responsiveDiagram.srcSet.attribute}, ${journeyDiagram.s
     font-weight: 700;
   }
 
-  .journey-figure {
-    inline-size: min(100%, 36rem);
+  .journey-stage {
+    display: grid;
+    align-items: baseline;
+    gap: var(--space-1) var(--space-5);
+  }
+
+  .journey-stage p {
     margin: 0;
+    color: var(--muted-ink);
   }
 
-  .journey-image {
-    inline-size: 100%;
-    border: var(--line);
-  }
-
-  .journey-figure figcaption {
-    display: flex;
-    justify-content: flex-end;
-  }
-
-  .diagram-link,
   .hero-link {
     display: inline-flex;
     align-items: center;
@@ -263,7 +225,6 @@ const diagramSrcset = `${responsiveDiagram.srcSet.attribute}, ${journeyDiagram.s
     text-align: start;
   }
 
-  .diagram-link:enabled:hover,
   .hero-link:hover {
     text-decoration-thickness: 0.13em;
   }
@@ -288,8 +249,8 @@ const diagramSrcset = `${responsiveDiagram.srcSet.attribute}, ${journeyDiagram.s
       grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
     }
 
-    .journey-content {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+    .journey-stage {
+      grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
     }
 
     .career-guidance {

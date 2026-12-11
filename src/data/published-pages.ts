@@ -12,7 +12,7 @@ export const publishedPages = {
     href: '/AboutMe/',
     label: profileLabel,
     type: 'ProfilePage',
-    contentUpdatedOn: '2026-12-10',
+    contentUpdatedOn: '2026-12-11',
     heading: `${profileName} (Hamid)`,
     title: 'Hamid Abusaada | Backend Developer & Business Development',
     description:
@@ -34,11 +34,11 @@ export const publishedPages = {
     href: '/OpeningDoors/',
     label: 'Opening Doors',
     type: 'WebPage',
-    contentUpdatedOn: '2026-12-10',
+    contentUpdatedOn: '2026-12-11',
     heading: openingDoorsHeading,
     title: `${openingDoorsHeading} | ${siteName}`,
     description:
-      'OnGoingBridge helps freelancers reach businesses worldwide. Explore the steps for building a translation business, from developing a CV to getting paid.',
+      'OnGoingBridge helps freelancers connect with businesses worldwide. Explore support with profiles, client outreach, project terms and payment.',
   },
   certifications: {
     href: '/Certifications/',

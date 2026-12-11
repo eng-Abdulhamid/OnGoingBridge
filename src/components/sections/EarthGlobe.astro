@@ -3,7 +3,7 @@ import { Image } from 'astro:assets';
 import earthPoster from '../../assets/images/what-hani-does/earth-poster.avif';
 import { networkLayout, projectDestinations, placeDestination } from '../../scripts/earth-network';
 
-const { width, height, globeTop, translator, hani, nodeY } = networkLayout;
+const { width, height, globeTop, freelancer, hani, nodeY } = networkLayout;
 const routes = projectDestinations().map(placeDestination);
 ---
 
@@ -36,7 +36,7 @@ const routes = projectDestinations().map(placeDestination);
           <stop offset="90%" stop-color="var(--ink)" />
         </linearGradient>
       </defs>
-      <path class="translator-link" d={`M ${translator} ${nodeY} H ${hani}`} />
+      <path class="freelancer-link" d={`M ${freelancer} ${nodeY} H ${hani}`} />
       {routes.map(({ x, y, path, opacity }) => (
         <g data-route opacity={opacity}>
           {path && <path class="route" stroke="url(#earth-route)" d={path} />}
@@ -48,16 +48,15 @@ const routes = projectDestinations().map(placeDestination);
           />
         </g>
       ))}
-      <circle class="network-node" cx={translator} cy={nodeY} r="3.2" />
+      <circle class="network-node" cx={freelancer} cy={nodeY} r="3.2" />
       <circle class="network-node" cx={hani} cy={nodeY} r="3.2" />
-      <text x={translator} y={nodeY - 13}>Freelancer</text>
+      <text x={freelancer} y={nodeY - 13}>Freelancer</text>
       <text x={hani} y={nodeY - 13}>Hamid</text>
     </svg>
   </div>
   <span id="earth-controls" hidden>Use the arrow keys to rotate the globe.</span>
   <figcaption class="visually-hidden">
-    Hamid connects freelance translators with translation companies around the world. The
-    connections are illustrative.
+    Hamid helps freelancers reach businesses worldwide. The connections are illustrative.
   </figcaption>
 </figure>
 
@@ -111,7 +110,7 @@ const routes = projectDestinations().map(placeDestination);
     overflow: visible;
   }
   .route,
-  .translator-link {
+  .freelancer-link {
     fill: none;
     stroke-width: 1.4;
     vector-effect: non-scaling-stroke;
@@ -123,7 +122,7 @@ const routes = projectDestinations().map(placeDestination);
     stroke-width: 1;
     opacity: 0.83;
   }
-  .translator-link {
+  .freelancer-link {
     stroke: var(--secondary);
     stroke-dasharray: 2 5;
     stroke-linecap: round;

@@ -21,7 +21,7 @@ export const networkLayout = {
   width: 360,
   height: 421,
   globeTop: 61,
-  translator: 90,
+  freelancer: 90,
   hani: 270,
   nodeY: 37,
 } as const;
